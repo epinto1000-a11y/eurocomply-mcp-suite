@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "eu-cbam-calculator": {
+      "url": "https://eurocomply-data--eu-cbam-compliance-calculator.apify.actor/mcp",
+      "headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }
+    },
+    "eu-eudr-validator": {
+      "url": "https://eurocomply-data--eu-eudr-geojson-validator.apify.actor/mcp",
+      "headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }
+    },
+    "eu-ai-act-classifier": {
+      "url": "https://eurocomply-data--eu-ai-act-risk-classifier.apify.actor/mcp",
+      "headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }
+    },
+    "eu-nis2-dora": {
+      "url": "https://eurocomply-data--eu-nis2-dora-compliance-calculator.apify.actor/mcp",
+      "headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }
+    },
+    "eu-kyb-verifier": {
+      "url": "https://eurocomply-data--eu-kyb-company-verifier.apify.actor/mcp",
+      "headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }
+    }
+  }
+}

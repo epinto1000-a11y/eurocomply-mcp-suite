@@ -1,0 +1,17 @@
+{
+  "publisher": "EuroComply Data",
+  "profileUrl": "https://apify.com/eurocomply_data",
+  "protocolVersions": ["2025-06-18", "2025-03-26", "2024-11-05"],
+  "servers": [
+    { "name": "eu-cbam-compliance-calculator", "url": "https://eurocomply-data--eu-cbam-compliance-calculator.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-cbam-compliance-calculator", "category": "EU CBAM Compliance" },
+    { "name": "eu-eudr-geojson-validator", "url": "https://eurocomply-data--eu-eudr-geojson-validator.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-eudr-geojson-validator", "category": "EU EUDR GeoJSON" },
+    { "name": "eu-taric-customs-calculator", "url": "https://eurocomply-data--eu-taric-customs-calculator.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-taric-customs-calculator", "category": "EU Customs TARIC" },
+    { "name": "eu-ai-act-risk-classifier", "url": "https://eurocomply-data--eu-ai-act-risk-classifier.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-ai-act-risk-classifier", "category": "EU AI Act" },
+    { "name": "eu-sepa-iso20022-validator", "url": "https://eurocomply-data--eu-sepa-iso20022-validator.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-sepa-iso20022-validator", "category": "EU SEPA Payments" },
+    { "name": "eu-nis2-dora-compliance-calculator", "url": "https://eurocomply-data--eu-nis2-dora-compliance-calculator.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-nis2-dora-compliance-calculator", "category": "EU NIS2 & DORA" },
+    { "name": "eu-eurlex-legislation-monitor", "url": "https://eurocomply-data--eu-eurlex-legislation-monitor.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-eurlex-legislation-monitor", "category": "EU Legislation Live" },
+    { "name": "eu-kyb-company-verifier", "url": "https://eurocomply-data--eu-kyb-company-verifier.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-kyb-company-verifier", "category": "EU KYB Live" },
+    { "name": "universal-ecommerce-price-stock-monitor", "url": "https://eurocomply-data--universal-ecommerce-price-stock-monitor.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/universal-ecommerce-price-stock-monitor", "category": "E-Commerce Monitoring" },
+    { "name": "b2b-buying-intent-signal-finder", "url": "https://eurocomply-data--b2b-buying-intent-signal-finder.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/b2b-buying-intent-signal-finder", "category": "B2B Lead Generation" }
+  ]
+}
