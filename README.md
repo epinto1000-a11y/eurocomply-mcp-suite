@@ -1,3 +1,5 @@
+![EuroComply Data — EU Regulatory Compliance & B2B MCP Suite](./assets/banner.jpg)
+
 # EuroComply Data — EU Regulatory Compliance & B2B Intelligence MCP Suite
 
 A production suite of **10 Pay-Per-Event Apify Actors** exposing **Batch Processing, Standby REST APIs, and Native MCP Servers** (`POST /mcp`, JSON-RPC 2.0) for Claude Desktop, Cursor, n8n, Make, and custom AI agents.
