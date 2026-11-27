@@ -1,0 +1,78 @@
+{
+  "name": "Daily Competitor E-Commerce Price Drop & Stock Alert (Shopify + Schema.org)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/eurocomply_data~universal-ecommerce-price-stock-monitor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"urls\": [\"https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html\"], \"trackChanges\": true, \"maxConcurrency\": 5}",
+        "options": {}
+      },
+      "id": "apify-price-monitor",
+      "name": "Monitor Competitor Prices (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "notes": "Set HTTP Header Auth: Name = Authorization, Value = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/universal-ecommerce-price-stock-monitor"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.changeType }}",
+              "operation": "notEqual",
+              "value2": "UNCHANGED"
+            }
+          ]
+        }
+      },
+      "id": "filter-changes",
+      "name": "Only Price or Stock Changes",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "subject": "=[Price/Stock Alert] {{ $json.changeType }} — {{ $json.title }}",
+        "message": "=Product: {{ $json.title }}\nChange: {{ $json.changeType }}\nCurrent Price: {{ $json.price }} {{ $json.currency }}\nPrevious Price: {{ $json.previousPrice }}\nDelta: {{ $json.priceDelta }} ({{ $json.priceDeltaPercent }}%)\nAvailability: {{ $json.availability }}\nURL: {{ $json.url }}",
+        "options": {}
+      },
+      "id": "alert-email",
+      "name": "Send Alert Email (Configure SMTP/Gmail)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1080, 300],
+      "notes": "Replace this placeholder node with Gmail, Slack, or Telegram to receive instant price-drop & back-in-stock alerts."
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [[{ "node": "Monitor Competitor Prices (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Monitor Competitor Prices (Apify)": {
+      "main": [[{ "node": "Only Price or Stock Changes", "type": "main", "index": 0 }]]
+    },
+    "Only Price or Stock Changes": {
+      "main": [[{ "node": "Send Alert Email (Configure SMTP/Gmail)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,92 @@
+{
+  "name": "Auto-Validate & Fix EUDR GeoJSON Plots for TRACES NT (EU 2023/1115)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eudr-validate-geojson",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook (Receive GeoJSON)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eurocomply-data--eu-eudr-geojson-validator.apify.actor/api/validate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ commodity: $json.body.commodity || 'coffee', autoFix: true, geojson: $json.body.geojson || $json.body }) }}",
+        "options": {}
+      },
+      "id": "apify-eudr-validator",
+      "name": "EU EUDR GeoJSON Validator (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "notes": "Set HTTP Header Auth: Name = Authorization, Value = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-eudr-geojson-validator"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.summary.readyForTracesNt }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-traces-ready",
+      "name": "Ready for TRACES NT?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'READY_FOR_TRACES_NT', summary: $json.summary, fixedGeoJson: $json.fixedGeoJson }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-ok",
+      "name": "Return Fixed GeoJSON (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1080, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'REQUIRES_MANUAL_FIX', summary: $json.summary, errors: $json.results.flatMap(r => r.errors) }) }}",
+        "options": { "responseCode": 422 }
+      },
+      "id": "respond-errors",
+      "name": "Return Validation Errors (422)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1080, 420]
+    }
+  ],
+  "connections": {
+    "Webhook (Receive GeoJSON)": {
+      "main": [[{ "node": "EU EUDR GeoJSON Validator (Apify)", "type": "main", "index": 0 }]]
+    },
+    "EU EUDR GeoJSON Validator (Apify)": {
+      "main": [[{ "node": "Ready for TRACES NT?", "type": "main", "index": 0 }]]
+    },
+    "Ready for TRACES NT?": {
+      "main": [
+        [{ "node": "Return Fixed GeoJSON (200)", "type": "main", "index": 0 }],
+        [{ "node": "Return Validation Errors (422)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
