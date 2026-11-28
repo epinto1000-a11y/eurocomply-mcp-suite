@@ -169,6 +169,7 @@
   <main class="container">
     <section class="hero">
       <div class="badge-row">
+        <span class="pill pill-green">✓ Indexed in Official MCP Registry</span>
         <span class="pill pill-green">Native MCP Servers (Streamable HTTP)</span>
         <span class="pill">Batch + Standby REST API</span>
         <span class="pill">Pay-Per-Event: $0.005</span>
@@ -216,6 +217,41 @@
       </div>
     </section>
 
+    <section class="section" id="sandbox">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Payload Sandbox (Zero Login Required)</h2>
+          <p class="section-sub">Inspect real deterministic Input &rarr; Output JSON contracts and copy a ready-to-run cURL command in one click.</p>
+        </div>
+        <div class="filters" id="sandbox-tabs">
+          <button class="filter-btn active" data-demo="eudr">EUDR Coffee 4.35 ha</button>
+          <button class="filter-btn" data-demo="cbam">CBAM Steel 2026</button>
+          <button class="filter-btn" data-demo="aiact">EU AI Act HR</button>
+          <button class="filter-btn" data-demo="taric">TARIC Post-July 2026</button>
+        </div>
+      </div>
+      <div class="gen-box">
+        <div>
+          <div class="code-head"><strong>Request Payload (JSON)</strong><span id="sb-endpoint" style="font-size:0.78rem;color:#93c5fd;"></span></div>
+          <pre id="sb-input"></pre>
+          <div style="margin-top:12px;">
+            <div class="code-head">
+              <strong>Ready-to-Run cURL</strong>
+              <button class="btn btn-outline" id="sb-copy-curl" type="button" style="padding:5px 12px;font-size:0.8rem;">Copy cURL</button>
+            </div>
+            <pre id="sb-curl" style="max-height:110px;"></pre>
+          </div>
+        </div>
+        <div>
+          <div class="code-head">
+            <strong>Deterministic Response (JSON)</strong>
+            <a class="btn btn-primary" id="sb-run-link" href="https://apify.com/eurocomply_data" target="_blank" rel="noopener" style="padding:6px 14px;font-size:0.82rem;">Run Live on Apify &rarr;</a>
+          </div>
+          <pre id="sb-output"></pre>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="mcp-generator">
       <div class="section-head">
         <div>
@@ -237,7 +273,10 @@
             <input id="token-input" type="password" placeholder="apify_api_YOUR_TOKEN" autocomplete="off" />
           </div>
           <div class="input-group">
-            <label>Select MCP Servers</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;">Select MCP Servers</label>
+              <button type="button" id="select-all-mcp" class="btn btn-outline" style="padding:4px 10px;font-size:0.76rem;">Select All 10 Servers</button>
+            </div>
             <div class="checklist" id="mcp-checklist"></div>
           </div>
         </div>
@@ -256,7 +295,7 @@
   </main>
 
   <footer class="container">
-    <div>&copy; 2026 EuroComply Data &middot; MIT License Hub &middot; Hosted on Apify Cloud</div>
+    <div>&copy; 2026 EuroComply Data &middot; MIT License Hub &middot; Hosted on Apify Cloud &middot; Sister project: <a href="https://licitaiberia.com" target="_blank" rel="noopener">LicitaIb&eacute;ria (PT+ES Public Tenders)</a></div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;">
       <a href="https://apify.com/eurocomply_data" target="_blank" rel="noopener">Apify Store</a>
       <a href="https://www.linkedin.com/company/eurocomply-data/" target="_blank" rel="noopener">LinkedIn</a>
@@ -464,6 +503,64 @@
     renderCards();
     renderChecklist();
     renderConfig();
+
+    document.getElementById("select-all-mcp").addEventListener("click", () => {
+      ACTORS.forEach(a => selectedSlugs.add(a.slug));
+      renderChecklist();
+      renderConfig();
+    });
+
+    const SANDBOX = {
+      eudr: {
+        slug: "eu-eudr-geojson-validator",
+        path: "/api/validate",
+        input: { commodity: "coffee", autoFix: true, geojson: { type: "Polygon", coordinates: [[[-9.14, 38.72, 112.4], [-9.138, 38.72, 112.4], [-9.138, 38.722, 112.4], [-9.14, 38.722, 112.4]]] } },
+        output: { readyForTracesNt: true, commodity: "coffee", areaHectares: 4.3512, polygonRequired: true, fixesApplied: ["STRIP_3D_ALTITUDE", "CLOSE_EXTERIOR_RING", "ENFORCE_RFC7946_WINDING"], complianceDeadlines: { largeMedium: "2026-12-30", microSmall: "2027-06-30" } }
+      },
+      cbam: {
+        slug: "eu-cbam-compliance-calculator",
+        path: "/api/calculate",
+        input: { cnCode: "7208 10 00", originCountry: "TR", quantityTonnes: 120, reportingYear: 2026, euEtsPriceEur: 72, carbonPricePaidEur: 8 },
+        output: { cbamCovered: true, sector: "iron_steel", regulationBasis: ["Reg. (EU) 2025/2620", "Reg. (EU) 2025/2621"], freeAllocationDeductionPct: 97.5, art9CreditApplied: true, netCertificatesRequired: 6.42, estimatedCbamCostEur: 410.88 }
+      },
+      aiact: {
+        slug: "eu-ai-act-risk-classifier",
+        path: "/api/classify",
+        input: { systemName: "AutoRank HR", domain: "employment", description: "Automated CV screening and candidate ranking for hiring", role: "provider" },
+        output: { riskTier: "HIGH_RISK", legalBasis: "Annex III §4(a) Recruitment & Selection", art6DerogationEligible: false, maxFineEur: 15000000, maxFinePctGlobalTurnover: 3, mandatoryObligations: ["Risk Management System", "Data Governance", "Human Oversight", "EU Database Registration"] }
+      },
+      taric: {
+        slug: "eu-taric-customs-calculator",
+        path: "/api/calculate",
+        input: { hsCode: "6109 10 00", originCountry: "CN", destinationMemberState: "EE", customsValueEur: 120, shipmentDate: "2026-08-15", isB2C: true },
+        output: { destinationVatPct: 24, postJuly2026B2CRuleApplied: true, flatCustomsDutyEur: 3.00, unionHandlingFeeEur: 2.00, vatAmountEur: 30.00, totalLandedCostEur: 155.00, cbamFlag: false }
+      }
+    };
+
+    function renderSandbox(key) {
+      const d = SANDBOX[key] || SANDBOX.eudr;
+      const url = `https://eurocomply-data--${d.slug}.apify.actor${d.path}`;
+      document.getElementById("sb-endpoint").textContent = `POST ${d.path}`;
+      document.getElementById("sb-input").textContent = JSON.stringify(d.input, null, 2);
+      document.getElementById("sb-output").textContent = JSON.stringify(d.output, null, 2);
+      document.getElementById("sb-curl").textContent = `curl -X POST "${url}" \\\n  -H "Authorization: Bearer apify_api_YOUR_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(d.input)}'`;
+      document.getElementById("sb-run-link").href = `https://apify.com/eurocomply_data/${d.slug}`;
+    }
+
+    document.getElementById("sandbox-tabs").addEventListener("click", (e) => {
+      if (!e.target.matches(".filter-btn")) return;
+      document.querySelectorAll("#sandbox-tabs .filter-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      renderSandbox(e.target.dataset.demo);
+    });
+
+    document.getElementById("sb-copy-curl").addEventListener("click", async (e) => {
+      await navigator.clipboard.writeText(document.getElementById("sb-curl").textContent);
+      e.target.textContent = "Copied!";
+      setTimeout(() => e.target.textContent = "Copy cURL", 1500);
+    });
+
+    renderSandbox("eudr");
   </script>
 </body>
 </html>
