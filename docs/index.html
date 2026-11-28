@@ -654,6 +654,20 @@
     document.getElementById("fine-reg").addEventListener("change", updateFineCalc);
     document.getElementById("fine-rev").addEventListener("input", updateFineCalc);
     updateFineCalc();
+
+    // Lightweight non-owner visit notification (1x per session; ?me=1 permanently excludes owner browser)
+    (function notifyEuroComplyVisit() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("me") === "1") { localStorage.setItem("li_ignore_owner", "1"); return; }
+      if (localStorage.getItem("li_ignore_owner") === "1" || sessionStorage.getItem("ec_visit_pinged")) return;
+      sessionStorage.setItem("ec_visit_pinged", "1");
+      fetch("https://licitaiberia.com/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ site: "eurocomply", path: window.location.pathname, ref: document.referrer || "" }),
+        keepalive: true
+      }).catch(() => {});
+    })();
   </script>
 </body>
 </html>
