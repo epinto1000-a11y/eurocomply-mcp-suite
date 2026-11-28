@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#14203d"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="340" rx="16" fill="url(#bg)"/>
+  <rect x="18" y="18" width="884" height="304" rx="12" fill="none" stroke="#25345d" stroke-width="1.5"/>
+
+  <text x="36" y="48" fill="#6ee7b7" font-size="13" font-weight="700" letter-spacing="1">EUROCOMPLY DATA · LIVE DEMO</text>
+  <text x="36" y="72" fill="#ffffff" font-size="20" font-weight="800">EU CBAM 2026+ Certificate Liability Calculator</text>
+  <rect x="734" y="34" width="150" height="28" rx="14" fill="#10b981" fill-opacity="0.18" stroke="#10b981"/>
+  <text x="809" y="53" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">$0.005 / check · MCP</text>
+
+  <rect x="36" y="96" width="380" height="202" rx="10" fill="#0d152a" stroke="#3b82f6" stroke-opacity="0.5"/>
+  <text x="52" y="120" fill="#93c5fd" font-size="12" font-weight="700">INPUT (Import Shipment — 2026 Definitive Regime)</text>
+  <text x="52" y="148" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">{</text>
+  <text x="64" y="170" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"cnCode": "7208 10 00",  // Hot-rolled steel</text>
+  <text x="64" y="192" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"originCountry": "TR",</text>
+  <text x="64" y="214" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"quantityTonnes": 120, "reportingYear": 2026,</text>
+  <text x="64" y="236" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"euEtsPriceEur": 72, "carbonPricePaidEur": 8</text>
+  <text x="52" y="258" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">}</text>
+
+  <path d="M 426 197 L 474 197" stroke="#3b82f6" stroke-width="3"/>
+  <polygon points="474,191 486,197 474,203" fill="#3b82f6"/>
+
+  <rect x="496" y="96" width="388" height="202" rx="10" fill="#0d152a" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="512" y="120" fill="#6ee7b7" font-size="12" font-weight="700">OUTPUT (Reg. 2025/2620 &amp; 2025/2621 Applied)</text>
+  <text x="512" y="148" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">{</text>
+  <text x="524" y="170" fill="#6ee7b7" font-size="12" font-family="Consolas, monospace">"cbamCovered": true, "sector": "iron_steel",</text>
+  <text x="524" y="192" fill="#93c5fd" font-size="12" font-family="Consolas, monospace">"freeAllocationDeductionPct": 97.5,</text>
+  <text x="524" y="214" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"art9CarbonCreditApplied": true,</text>
+  <text x="524" y="236" fill="#fcd34d" font-size="12" font-family="Consolas, monospace">"certificatesRequired": 6.42, "costEur": 410.88</text>
+  <text x="512" y="256" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">}</text>
+  <rect x="512" y="264" width="356" height="24" rx="6" fill="#065f46" fill-opacity="0.45"/>
+  <text x="524" y="280" fill="#a7f3d0" font-size="11.5" font-weight="700">✓ Includes Electricity 100% Rule &amp; CN 3105 60 00 Exclusion</text>
+</svg>

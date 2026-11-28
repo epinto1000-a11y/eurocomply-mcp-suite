@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#14203d"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="340" rx="16" fill="url(#bg)"/>
+  <rect x="18" y="18" width="884" height="304" rx="12" fill="none" stroke="#25345d" stroke-width="1.5"/>
+
+  <text x="36" y="48" fill="#6ee7b7" font-size="13" font-weight="700" letter-spacing="1">EUROCOMPLY DATA · LIVE DEMO</text>
+  <text x="36" y="72" fill="#ffffff" font-size="20" font-weight="800">EU EUDR GeoJSON Validator &amp; TRACES NT Auto-Fixer</text>
+  <rect x="742" y="34" width="142" height="28" rx="14" fill="#10b981" fill-opacity="0.18" stroke="#10b981"/>
+  <text x="813" y="53" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">$0.005 / plot · MCP</text>
+
+  <!-- Input Card -->
+  <rect x="36" y="96" width="380" height="202" rx="10" fill="#0d152a" stroke="#ef4444" stroke-opacity="0.5"/>
+  <text x="52" y="120" fill="#fca5a5" font-size="12" font-weight="700">INPUT (Raw GPS GeoJSON — Rejected by TRACES NT)</text>
+  <text x="52" y="146" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">{</text>
+  <text x="64" y="166" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"commodity": "coffee", "autoFix": true,</text>
+  <text x="64" y="186" fill="#fca5a5" font-size="12" font-family="Consolas, monospace">"coordinates": [[-9.14, 38.72, 112.4], ...]  // 3D Z!</text>
+  <text x="64" y="206" fill="#fca5a5" font-size="12" font-family="Consolas, monospace">// Unclosed ring + CW winding + 4.35 ha check</text>
+  <text x="52" y="226" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">}</text>
+  <rect x="52" y="246" width="348" height="36" rx="6" fill="#7f1d1d" fill-opacity="0.35"/>
+  <text x="64" y="269" fill="#fecaca" font-size="12" font-weight="600">✗ TRACES NT Error: 3D Z coords &amp; unclosed ring</text>
+
+  <!-- Arrow -->
+  <path d="M 426 197 L 474 197" stroke="#3b82f6" stroke-width="3"/>
+  <polygon points="474,191 486,197 474,203" fill="#3b82f6"/>
+
+  <!-- Output Card -->
+  <rect x="496" y="96" width="388" height="202" rx="10" fill="#0d152a" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="512" y="120" fill="#6ee7b7" font-size="12" font-weight="700">OUTPUT (Deterministic Auto-Fixed &amp; Ready)</text>
+  <text x="512" y="146" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">{</text>
+  <text x="524" y="166" fill="#6ee7b7" font-size="12" font-family="Consolas, monospace">"readyForTracesNt": true,</text>
+  <text x="524" y="186" fill="#93c5fd" font-size="12" font-family="Consolas, monospace">"areaHectares": 4.3512, "polygonRequired": true,</text>
+  <text x="524" y="206" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"fixesApplied": ["STRIP_Z", "CLOSE_RING", "RFC7946"],</text>
+  <text x="524" y="226" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">"deadline": "2026-12-30"  // Large/Medium</text>
+  <text x="512" y="244" fill="#cbd5e1" font-size="12" font-family="Consolas, monospace">}</text>
+  <rect x="512" y="254" width="356" height="30" rx="6" fill="#065f46" fill-opacity="0.45"/>
+  <text x="524" y="274" fill="#a7f3d0" font-size="12" font-weight="700">✓ Ready for EU TRACES NT Upload (0 LLM Hallucinations)</text>
+</svg>

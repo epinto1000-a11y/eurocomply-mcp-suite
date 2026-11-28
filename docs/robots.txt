@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://epinto1000-a11y.github.io/eurocomply-mcp-suite/sitemap.xml
