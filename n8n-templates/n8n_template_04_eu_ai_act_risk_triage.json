@@ -3,6 +3,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## EU AI Act risk tier triage\n\nPOST a description of an AI system (use case, sector, users) to the webhook. The AI Act Risk Classifier returns the risk tier (prohibited Art. 5, high-risk Annex III / Art. 6(3), limited, minimal) with the obligations checklist; prohibited or high-risk systems are routed for legal review.\n\nInformational only, not legal advice.\n\nActor: https://apify.com/eurocomply_data/eu-ai-act-risk-classifier\n\n### Setup (2 min)\n1. Create a free Apify account and copy your API token: https://console.apify.com/account/integrations\n2. In the HTTP Request node, create a **Header Auth** credential: Name = `Authorization`, Value = `Bearer YOUR_APIFY_TOKEN`.\n3. Execute the workflow once with the sample input to check the response.\n\nPricing: pay-per-event on Apify (the free plan includes monthly credit). No data is stored by the workflow.",
+        "height": 520,
+        "width": 420,
+        "color": 5
+      },
+      "id": "setup-sticky-note",
+      "name": "Setup guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        120
+      ]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "ai-act-triage",
         "responseMode": "responseNode",
@@ -12,7 +28,10 @@
       "name": "Webhook (AI System Intake)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
@@ -29,7 +48,10 @@
       "name": "EU AI Act Risk Classifier (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [540, 300],
+      "position": [
+        540,
+        300
+      ],
       "notes": "HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-ai-act-risk-classifier"
     },
     {
@@ -48,46 +70,89 @@
       "name": "Prohibited or High Risk?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [820, 300]
+      "position": [
+        820,
+        300
+      ]
     },
     {
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ gateDecision: 'BLOCK_AND_ESCALATE_TO_LEGAL', riskTier: $json.riskTier, obligations: $json.obligations, maxFineEur: $json.maxFineEur }) }}",
-        "options": { "responseCode": 200 }
+        "options": {
+          "responseCode": 200
+        }
       },
       "id": "respond-block",
       "name": "Escalate to Legal / AI Governance",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1100, 200]
+      "position": [
+        1100,
+        200
+      ]
     },
     {
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ gateDecision: 'AUTO_APPROVE_WITH_TRANSPARENCY', riskTier: $json.riskTier, obligations: $json.obligations }) }}",
-        "options": { "responseCode": 200 }
+        "options": {
+          "responseCode": 200
+        }
       },
       "id": "respond-pass",
       "name": "Approve Low/Limited Risk",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1100, 420]
+      "position": [
+        1100,
+        420
+      ]
     }
   ],
   "connections": {
     "Webhook (AI System Intake)": {
-      "main": [[{ "node": "EU AI Act Risk Classifier (Apify)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "EU AI Act Risk Classifier (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "EU AI Act Risk Classifier (Apify)": {
-      "main": [[{ "node": "Prohibited or High Risk?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Prohibited or High Risk?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prohibited or High Risk?": {
       "main": [
-        [{ "node": "Escalate to Legal / AI Governance", "type": "main", "index": 0 }],
-        [{ "node": "Approve Low/Limited Risk", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Escalate to Legal / AI Governance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Approve Low/Limited Risk",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

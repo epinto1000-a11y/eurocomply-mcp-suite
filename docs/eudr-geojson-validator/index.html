@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free EUDR GeoJSON Validator for TRACES NT — Check &amp; Fix Plots Online</title>
+  <meta name="description" content="Free online EUDR GeoJSON validator for TRACES NT due diligence statements. Detects 3D Z coordinates, unclosed rings, wrong winding order, self-intersections, swapped lat/lon and Points over 4 ha — and downloads a fixed GeoJSON. Runs 100% in your browser." />
+  <link rel="canonical" href="https://epinto1000-a11y.github.io/eurocomply-mcp-suite/eudr-geojson-validator/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EuroComply Data" />
+  <meta property="og:title" content="Free EUDR GeoJSON Validator for TRACES NT" />
+  <meta property="og:description" content="Validate and auto-fix EUDR geolocation GeoJSON before uploading to TRACES NT: Z coordinates, unclosed rings, RFC 7946 winding, self-intersections, 4-hectare rule, geodesic area." />
+  <meta property="og:url" content="https://epinto1000-a11y.github.io/eurocomply-mcp-suite/eudr-geojson-validator/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/epinto1000-a11y/eurocomply-mcp-suite/main/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free EUDR GeoJSON Validator for TRACES NT" />
+  <meta name="twitter:description" content="Check & fix EUDR plot GeoJSON in your browser before TRACES NT submission." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free EUDR GeoJSON Validator for TRACES NT",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web browser",
+    "url": "https://epinto1000-a11y.github.io/eurocomply-mcp-suite/eudr-geojson-validator/",
+    "description": "Client-side validator and auto-fixer for EU Deforestation Regulation (EU) 2023/1115 geolocation GeoJSON files submitted to TRACES NT.",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "publisher": { "@type": "Organization", "name": "EuroComply Data", "url": "https://apify.com/eurocomply_data" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What GeoJSON format does TRACES NT accept for EUDR due diligence statements?",
+        "acceptedAnswer": { "@type": "Answer", "text": "TRACES NT accepts GeoJSON (RFC 7946) in WGS84 (EPSG:4326) with 2D [longitude, latitude] coordinates. Each plot is a Point, Polygon or MultiPolygon feature. Coordinates should carry at least 6 decimal places, polygon rings must be closed and must not self-intersect." }
+      },
+      {
+        "@type": "Question",
+        "name": "When must a plot be submitted as a polygon instead of a point under EUDR?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Under Article 2(28) of Regulation (EU) 2023/1115, plots of land larger than 4 hectares used to produce the relevant commodities (other than cattle) must be described with polygon coordinates. Plots of 4 hectares or less may be given as a single point. For cattle, geolocation refers to the establishments where the cattle were kept." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does TRACES NT reject my GeoJSON file?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The most common causes are 3D coordinates with an elevation (Z) value exported from GPS or GIS tools, polygon rings whose first and last vertex differ, self-intersecting (bow-tie) polygons, coordinates in [latitude, longitude] order instead of [longitude, latitude], unsupported geometry types such as LineString, and plots over 4 ha submitted as a Point." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does my GeoJSON get uploaded anywhere when I use this validator?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. All validation and repair runs locally in your browser with JavaScript. Your coordinates are never sent to a server." }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I validate thousands of plots or automate EUDR checks?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The free browser tool checks up to 3 features at a time. For batch files, REST API or MCP (AI agent) integration, use the EuroComply EUDR GeoJSON Validator Actor on Apify, which runs the same rules and charges per plot checked." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1020; --surface:#121a30; --surface-2:#182342; --border:#25345d; --text:#e8eefc; --muted:#9eb0d6; --accent:#3b82f6; --accent-2:#10b981; --warn:#f59e0b; --bad:#f87171; --radius:14px; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(circle at top right,#16244b 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:#7cc0ff; text-decoration:none; } a:hover { text-decoration:underline; }
+    .container { max-width:1140px; margin:0 auto; padding:0 20px; }
+    header { border-bottom:1px solid var(--border); background:rgba(11,16,32,0.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:20; }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding:14px 0; gap:16px; flex-wrap:wrap; }
+    .brand { font-weight:800; font-size:1.15rem; letter-spacing:-0.02em; color:#fff; display:flex; align-items:center; gap:10px; }
+    .brand-dot { width:10px; height:10px; border-radius:50%; background:var(--accent-2); box-shadow:0 0 10px var(--accent-2); }
+    .nav-links { display:flex; gap:18px; align-items:center; font-size:0.92rem; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:10px; font-weight:600; font-size:0.92rem; border:1px solid transparent; cursor:pointer; transition:0.15s ease; font-family:inherit; }
+    .btn-primary { background:var(--accent); color:#fff; } .btn-primary:hover { background:#2563eb; text-decoration:none; }
+    .btn-green { background:var(--accent-2); color:#04241a; } .btn-green:hover { background:#0ea371; text-decoration:none; }
+    .btn-outline { background:transparent; border-color:var(--border); color:var(--text); } .btn-outline:hover { border-color:var(--accent); background:rgba(59,130,246,0.1); text-decoration:none; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .hero { padding:48px 0 20px; text-align:center; }
+    .badge-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+    .pill { font-size:0.8rem; font-weight:600; padding:5px 12px; border-radius:999px; background:rgba(59,130,246,0.14); border:1px solid rgba(59,130,246,0.35); color:#a7d1ff; }
+    .pill-green { background:rgba(16,185,129,0.14); border-color:rgba(16,185,129,0.35); color:#6ee7b7; }
+    h1 { font-size:clamp(1.9rem,4.2vw,3rem); line-height:1.12; margin:0 auto 14px; max-width:880px; letter-spacing:-0.03em; }
+    .hero p { color:var(--muted); max-width:720px; margin:0 auto; font-size:1.05rem; }
+    .section { padding:28px 0; }
+    .section h2 { margin:0 0 12px; font-size:1.5rem; letter-spacing:-0.02em; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+    .tool { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    @media (max-width:900px) { .tool { grid-template-columns:1fr; } }
+    label { display:block; font-size:0.86rem; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    textarea, select, input[type=file] { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0c1326; color:#e6f0ff; font-size:0.88rem; font-family:inherit; }
+    textarea { font-family:Consolas,"SFMono-Regular",monospace; font-size:0.8rem; min-height:300px; resize:vertical; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+    .field { margin-top:12px; }
+    .hint { font-size:0.8rem; color:var(--muted); margin:6px 0 0; }
+    #results:empty::before { content:"Paste or upload a GeoJSON and press “Validate GeoJSON”. Results appear here."; color:var(--muted); font-size:0.9rem; }
+    .banner { border-radius:10px; padding:12px 14px; margin-bottom:14px; font-weight:600; }
+    .ok { background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); color:#a7f3d0; }
+    .bad { background:rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.45); color:#fecaca; }
+    .mid { background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fde68a; }
+    .plot { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; }
+    .plot h3 { margin:0 0 6px; font-size:1rem; color:#fff; word-break:break-all; }
+    .meta { font-size:0.82rem; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; margin-bottom:8px; }
+    .tagx { font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; white-space:nowrap; }
+    .t-pass { background:rgba(16,185,129,0.18); color:#6ee7b7; } .t-fail { background:rgba(248,113,113,0.18); color:#fca5a5; } .t-fix { background:rgba(59,130,246,0.2); color:#93c5fd; } .t-warn { background:rgba(245,158,11,0.18); color:#fcd34d; }
+    ul.issues { margin:6px 0 0; padding-left:18px; font-size:0.86rem; } ul.issues li { margin-bottom:4px; }
+    .cta { margin-top:14px; padding:16px; border-radius:12px; background:linear-gradient(135deg,rgba(59,130,246,0.18),rgba(16,185,129,0.14)); border:1px solid rgba(59,130,246,0.45); }
+    .cta h3 { margin:0 0 6px; font-size:1.05rem; color:#fff; }
+    .cta p { margin:0 0 10px; color:#cfe0ff; font-size:0.9rem; }
+    .content p, .content li { color:#cdd9f3; font-size:0.95rem; }
+    .content h3 { margin:18px 0 6px; font-size:1.08rem; color:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:#93c5fd; font-weight:700; }
+    details { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+    summary { cursor:pointer; font-weight:700; color:#fff; }
+    details p { margin:8px 0 0; color:#cdd9f3; font-size:0.93rem; }
+    .disclaimer { font-size:0.84rem; color:#fde68a; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:12px 14px; }
+    footer { border-top:1px solid var(--border); margin-top:40px; padding:26px 0; color:var(--muted); font-size:0.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+    :focus-visible { outline:2px solid #7cc0ff; outline-offset:2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="../"><span class="brand-dot" aria-hidden="true"></span> EuroComply Data</a>
+      <div class="nav-links">
+        <a href="../#free-tools">Free Tools</a>
+        <a href="../cbam-calculator/">CBAM Calculator</a>
+        <a href="../#catalog">10 Actors</a>
+        <a class="btn btn-primary" href="https://apify.com/eurocomply_data/eu-eudr-geojson-validator" target="_blank" rel="noopener">EUDR API &amp; MCP &rarr;</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill pill-green">100% in-browser — nothing uploaded</span>
+        <span class="pill">Regulation (EU) 2023/1115</span>
+        <span class="pill">TRACES NT ready</span>
+      </div>
+      <h1>Free EUDR GeoJSON Validator for TRACES NT</h1>
+      <p>Check your plot geolocation file before you file a Due Diligence Statement. Detects 3D (Z) coordinates, unclosed rings, wrong RFC 7946 winding, self-intersections, swapped lat/lon and Points over 4&nbsp;ha — then downloads an auto-fixed GeoJSON.</p>
+    </section>
+
+    <section class="section" aria-labelledby="tool-h">
+      <h2 id="tool-h" class="sr-only">Validator</h2>
+      <div class="panel tool">
+        <div>
+          <label for="geojson-in">GeoJSON (Feature, FeatureCollection, Point, Polygon or MultiPolygon)</label>
+          <textarea id="geojson-in" spellcheck="false" aria-describedby="in-hint"></textarea>
+          <p class="hint" id="in-hint">Free: up to 3 features per check. Your data stays on this device.</p>
+          <div class="field">
+            <label for="file-in">…or upload a .geojson / .json file</label>
+            <input id="file-in" type="file" accept=".geojson,.json,application/geo+json,application/json" />
+          </div>
+          <div class="field">
+            <label for="commodity">Commodity (affects the 4-hectare rule — cattle is exempt)</label>
+            <select id="commodity">
+              <option value="">Not specified / use feature properties</option>
+              <option value="cattle">Cattle</option>
+              <option value="cocoa">Cocoa</option>
+              <option value="coffee">Coffee</option>
+              <option value="oil_palm">Oil palm</option>
+              <option value="rubber">Rubber</option>
+              <option value="soya">Soya</option>
+              <option value="wood">Wood</option>
+            </select>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="validate-btn">Validate GeoJSON</button>
+            <label for="sample" class="sr-only">Load a sample</label>
+            <select id="sample" style="width:auto;flex:1;min-width:190px;">
+              <option value="">Load a sample…</option>
+              <option value="valid">Valid coffee polygon</option>
+              <option value="broken">3D + unclosed + clockwise polygon</option>
+              <option value="bowtie">Self-intersecting (bow-tie) polygon</option>
+              <option value="bigpoint">Point declared 6.5 ha</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div id="results" role="region" aria-live="polite" aria-label="Validation results"></div>
+          <div class="row" id="download-row" hidden>
+            <button type="button" class="btn btn-green" id="download-btn">Download fixed GeoJSON</button>
+            <span class="hint" style="margin:0;">Z dropped, rings closed, winding fixed, 6-decimal rounding.</span>
+          </div>
+          <div class="cta" id="cta">
+            <h3>Validating hundreds of plots? Automate it.</h3>
+            <p>The <strong>EuroComply EUDR GeoJSON Validator</strong> Apify Actor runs these exact rules on whole FeatureCollections, as a batch job, a real-time REST API, or an MCP tool for Claude/Cursor agents — plus Annex&nbsp;I CN-code screening. Pay per plot, no subscription.</p>
+            <div class="row" style="margin-top:0;">
+              <a class="btn btn-primary" href="https://apify.com/eurocomply_data/eu-eudr-geojson-validator" target="_blank" rel="noopener">Run batch on Apify &rarr;</a>
+              <a class="btn btn-outline" href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite/blob/main/n8n-templates/n8n_template_01_eudr_geojson_validator.json" target="_blank" rel="noopener">n8n template</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section content" aria-labelledby="req-h">
+      <h2 id="req-h">What the EUDR requires for geolocation</h2>
+      <p>The EU Deforestation Regulation (Regulation (EU) 2023/1115) requires operators placing cattle, cocoa, coffee, oil palm, rubber, soya or wood products on the EU market to submit a Due Diligence Statement in the TRACES NT system that includes the <strong>geolocation of every plot of land</strong> where the commodity was produced (Art. 9(1)(d)). Under Art. 2(28), plots <strong>larger than 4 hectares</strong> (other than for cattle) must be described with a <strong>polygon</strong>; smaller plots may be a single latitude/longitude point. The rules apply from <strong>30 December 2026</strong> for large and medium operators and <strong>30 June 2027</strong> for micro and small operators.</p>
+      <p>TRACES NT reads geolocation as GeoJSON in WGS84 (EPSG:4326), with 2D <code>[longitude, latitude]</code> coordinates and at least 6 decimal places.</p>
+
+      <h3>Common TRACES NT GeoJSON rejection causes (and what this tool does)</h3>
+      <table>
+        <thead><tr><th scope="col">Problem</th><th scope="col">Why it happens</th><th scope="col">Auto-fix?</th></tr></thead>
+        <tbody>
+          <tr><td>3D coordinates <code>[lon, lat, elevation]</code></td><td>GPS apps, KML and GIS exports add altitude</td><td>Yes — Z dropped</td></tr>
+          <tr><td>Unclosed polygon ring</td><td>First and last vertex differ (hand-edited or CSV-converted files)</td><td>Yes — ring closed</td></tr>
+          <tr><td>Clockwise exterior ring</td><td>RFC 7946 expects counter-clockwise exteriors, clockwise holes</td><td>Yes — ring reversed</td></tr>
+          <tr><td>Latitude and longitude swapped</td><td>Spreadsheets usually store “lat, lon”; GeoJSON is “lon, lat”</td><td>Yes, when unambiguous (|lat| &gt; 90)</td></tr>
+          <tr><td>Duplicate consecutive vertices</td><td>Double clicks while digitising, GPS jitter</td><td>Yes — removed</td></tr>
+          <tr><td>Self-intersecting (“bow-tie”) polygon</td><td>Vertices digitised in the wrong order</td><td>No — must be redrawn</td></tr>
+          <tr><td>Point for a plot &gt; 4 ha</td><td>Area declared in the <code>Area</code> property exceeds 4 ha</td><td>No — map the boundary as a polygon</td></tr>
+          <tr><td>LineString / other geometry types</td><td>Field tracks exported as lines</td><td>No — only Point, Polygon, MultiPolygon</td></tr>
+          <tr><td>Fewer than 6 decimals</td><td>Rounded coordinates (≈ 11 cm precision needs 6 decimals)</td><td>Warning only</td></tr>
+        </tbody>
+      </table>
+      <p>Area is computed geodesically on the WGS84 ellipsoid radius (antimeridian-safe) and written into the <code>Area</code> property (hectares) of the fixed file when missing; <code>ProductionPlace</code> is filled with the plot ID. A missing <code>ProducerCountry</code> property is flagged as a warning.</p>
+    </section>
+
+    <section class="section" aria-labelledby="faq-h">
+      <h2 id="faq-h">EUDR GeoJSON FAQ</h2>
+      <details><summary>What GeoJSON format does TRACES NT accept for EUDR due diligence statements?</summary><p>GeoJSON (RFC 7946) in WGS84 (EPSG:4326) with 2D [longitude, latitude] coordinates. Each plot is a Point, Polygon or MultiPolygon feature. Coordinates should carry at least 6 decimal places, polygon rings must be closed and must not self-intersect.</p></details>
+      <details><summary>When must a plot be submitted as a polygon instead of a point?</summary><p>Under Article 2(28) of Regulation (EU) 2023/1115, plots larger than 4 hectares used to produce the relevant commodities (other than cattle) must be described with polygon coordinates. Plots of 4 ha or less may be given as a single point. For cattle, geolocation refers to the establishments where the animals were kept.</p></details>
+      <details><summary>Why does TRACES NT reject my GeoJSON file?</summary><p>Most often: 3D coordinates with an elevation value, rings whose first and last vertex differ, self-intersecting polygons, [lat, lon] order instead of [lon, lat], unsupported geometry types such as LineString, or plots over 4 ha submitted as a Point. Paste your file above to see which applies.</p></details>
+      <details><summary>Does my GeoJSON get uploaded anywhere?</summary><p>No. Validation and repair run locally in your browser with JavaScript; your coordinates are never sent to a server.</p></details>
+      <details><summary>How can I validate thousands of plots or automate EUDR checks?</summary><p>The free tool checks up to 3 features at a time. For batch files, REST API or MCP (AI agent) integration, use the <a href="https://apify.com/eurocomply_data/eu-eudr-geojson-validator" target="_blank" rel="noopener">EuroComply EUDR GeoJSON Validator Actor</a>, which runs the same rules and charges per plot checked.</p></details>
+    </section>
+
+    <section class="section">
+      <p class="disclaimer"><strong>Disclaimer:</strong> results are informational technical screening only and <strong>not legal advice</strong>. Passing these checks does not guarantee acceptance of a Due Diligence Statement by TRACES NT or a competent authority, and says nothing about deforestation-free status or legality of production. Always confirm requirements with the official EU documentation and your competent authority.</p>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>&copy; 2026 EuroComply Data &middot; <a href="../">EU Compliance APIs &amp; MCP hub</a> &middot; Engine <span id="engine-v"></span></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="../cbam-calculator/">Free CBAM Calculator</a>
+      <a href="https://apify.com/eurocomply_data" target="_blank" rel="noopener">Apify Store</a>
+      <a href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="validator.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var V = window.EudrValidator;
+      var $ = function (id) { return document.getElementById(id); };
+      var input = $('geojson-in'), results = $('results'), dlRow = $('download-row');
+      var lastFixed = null;
+      $('engine-v').textContent = 'v' + V.ENGINE_VERSION;
+
+      var SAMPLES = {
+        valid: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { ProductionPlace: 'Finca-La-Esperanza', ProducerCountry: 'CO', commodity: 'coffee' },
+          geometry: { type: 'Polygon', coordinates: [[[-75.563591, 6.251841], [-75.560591, 6.251841], [-75.560591, 6.254841], [-75.563591, 6.254841], [-75.563591, 6.251841]]] } }] },
+        broken: { type: 'Feature', properties: { ProductionPlace: 'Plot-07', ProducerCountry: 'BR' },
+          geometry: { type: 'Polygon', coordinates: [[[-47.912345, -15.794321, 1080], [-47.912345, -15.791321, 1080], [-47.909345, -15.791321, 1080], [-47.909345, -15.794321, 1080]]] } },
+        bowtie: { type: 'Feature', properties: { ProductionPlace: 'Plot-BT', ProducerCountry: 'GH' },
+          geometry: { type: 'Polygon', coordinates: [[[-1.623400, 6.688500], [-1.613400, 6.698500], [-1.613400, 6.688500], [-1.623400, 6.698500], [-1.623400, 6.688500]]] } },
+        bigpoint: { type: 'Feature', properties: { ProductionPlace: 'Cocoa-Farm-12', ProducerCountry: 'CI', commodity: 'cocoa', Area: 6.5 },
+          geometry: { type: 'Point', coordinates: [-5.547081, 7.539989] } }
+      };
+
+      var EXPLAIN = {
+        NON_RFC7946_WINDING_ORDER: 'Ring winding is not RFC 7946 (exterior must be counter-clockwise, holes clockwise).',
+        DUPLICATE_CONSECUTIVE_VERTICES: 'Duplicate consecutive vertices found.',
+        PRECISION_BELOW_6_DECIMALS: 'Some coordinates have fewer than 6 decimal places (TRACES NT recommends ≥ 6).',
+        POINT_MISSING_AREA_PROPERTY_CONFIRM_LTE_4HA: 'Point has no “Area” property — confirm the plot is ≤ 4 ha, otherwise a polygon is required.',
+        MISSING_PRODUCER_COUNTRY_PROPERTY: 'Missing “ProducerCountry” property (ISO 2-letter country code).',
+        SELF_INTERSECTION_CHECK_SKIPPED_OVER_2500_VERTICES: 'Ring has > 2,500 vertices — self-intersection check skipped in the free tool.'
+      };
+      var FIX_LABEL = {
+        STRIPPED_Z_COORDINATES: 'Dropped Z (elevation) values',
+        SWAPPED_LAT_LON: 'Swapped [lat, lon] to [lon, lat]',
+        CLOSED_UNCLOSED_RING: 'Closed unclosed ring',
+        FIXED_RFC7946_WINDING_ORDER: 'Fixed RFC 7946 winding order',
+        REMOVED_DUPLICATE_CONSECUTIVE_VERTICES: 'Removed duplicate vertices'
+      };
+      var STATUS_LABEL = {
+        COMPLIANT: 'OK', VIOLATION_REQUIRES_POLYGON: 'Violation — polygon required', UNVERIFIED_POINT_AREA: 'Unverified (no Area)',
+        EXEMPT_CATTLE_ESTABLISHMENT: 'Exempt (cattle)', INVALID_GEOMETRY: 'Invalid geometry'
+      };
+
+      function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+      function groupErrors(errs) {
+        var map = {}, order = [];
+        errs.forEach(function (e) { if (!map[e.code]) { map[e.code] = { e: e, n: 0 }; order.push(e.code); } map[e.code].n++; });
+        return order.map(function (c) { return map[c]; });
+      }
+
+      function render(a) {
+        var html = '';
+        if (!a.totalFeatures) {
+          results.innerHTML = '<div class="banner bad">No features found. Provide a Feature, FeatureCollection, Point, Polygon or MultiPolygon.</div>';
+          dlRow.hidden = true; return;
+        }
+        var passNow = a.plots.filter(function (p) { return p.validAsSubmitted; }).length;
+        var passFixed = a.plots.filter(function (p) { return p.validAfterAutoFix; }).length;
+        var n = a.plots.length;
+        if (passNow === n) html += '<div class="banner ok">✓ All ' + n + ' checked plot(s) pass the TRACES NT GeoJSON checks as submitted.</div>';
+        else if (passFixed === n) html += '<div class="banner mid">⚠ ' + (n - passNow) + ' of ' + n + ' plot(s) have issues — all are auto-fixable. Download the fixed GeoJSON below.</div>';
+        else html += '<div class="banner bad">✗ ' + (n - passFixed) + ' of ' + n + ' plot(s) still fail after auto-fix and need manual correction.</div>';
+        if (a.truncated) html += '<div class="banner mid">Free limit: checked the first ' + a.checkedFeatures + ' of ' + a.totalFeatures + ' features. Validate the full file with the Apify Actor (link below).</div>';
+
+        a.plots.forEach(function (p) {
+          html += '<article class="plot"><h3>' + esc(p.plotId) +
+            (p.validAsSubmitted ? '<span class="tagx t-pass">PASS</span>' : '<span class="tagx t-fail">FAIL as submitted</span>') +
+            (!p.validAsSubmitted && p.validAfterAutoFix ? '<span class="tagx t-fix">PASS after auto-fix</span>' : '') + '</h3>';
+          html += '<div class="meta"><span>Type: ' + esc(p.geometryType || '—') + '</span><span>Area: ' +
+            (p.areaHectares === null || p.areaHectares === undefined ? 'n/a' : esc(p.areaHectares) + ' ha') +
+            '</span><span>4 ha rule: ' + esc(STATUS_LABEL[p.fourHectareRuleStatus] || p.fourHectareRuleStatus) + '</span></div>';
+          var items = [];
+          groupErrors(p.errors).forEach(function (g) {
+            var fixable = V.AUTO_FIXABLE[g.e.code];
+            items.push('<li><strong>' + esc(g.e.code) + '</strong>' + (g.n > 1 ? ' ×' + g.n : '') +
+              (fixable ? '<span class="tagx t-fix">auto-fixable</span>' : '<span class="tagx t-fail">manual fix</span>') +
+              '<br>' + esc(g.e.message) + '</li>');
+          });
+          p.warnings.forEach(function (w) {
+            var fixable = V.AUTO_FIXABLE[w];
+            items.push('<li><strong>' + esc(w) + '</strong><span class="tagx ' + (fixable ? 't-fix">auto-fixable' : 't-warn">warning') + '</span><br>' + esc(EXPLAIN[w] || '') + '</li>');
+          });
+          if (items.length) html += '<ul class="issues">' + items.join('') + '</ul>';
+          else html += '<p class="hint" style="margin:0;">No issues found.</p>';
+          if (p.fixesApplied.length) html += '<p class="hint">Auto-fix: ' + p.fixesApplied.map(function (f) { return esc(FIX_LABEL[f] || f); }).join(' · ') + '</p>';
+          html += '</article>';
+        });
+        results.innerHTML = html;
+        lastFixed = a.fixedGeoJson;
+        dlRow.hidden = !a.anyFixes;
+      }
+
+      function run() {
+        var text = input.value.trim();
+        if (!text) { results.innerHTML = '<div class="banner bad">Paste a GeoJSON first.</div>'; dlRow.hidden = true; return; }
+        var g;
+        try { g = JSON.parse(text); } catch (e) {
+          results.innerHTML = '<div class="banner bad">Invalid JSON: ' + esc(e.message) + '</div>'; dlRow.hidden = true; return;
+        }
+        try { render(V.analyzeFree(g, { commodity: $('commodity').value })); }
+        catch (e) { results.innerHTML = '<div class="banner bad">Could not validate this GeoJSON: ' + esc(e.message) + '</div>'; dlRow.hidden = true; }
+      }
+
+      $('validate-btn').addEventListener('click', run);
+      $('sample').addEventListener('change', function (e) {
+        var s = SAMPLES[e.target.value]; if (!s) return;
+        input.value = JSON.stringify(s, null, 2); e.target.value = ''; run();
+      });
+      $('file-in').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        if (f.size > 10 * 1024 * 1024) { results.innerHTML = '<div class="banner bad">File larger than 10 MB — use the Apify Actor for large files.</div>'; return; }
+        var r = new FileReader();
+        r.onload = function () { input.value = String(r.result); run(); };
+        r.readAsText(f);
+      });
+      $('download-btn').addEventListener('click', function () {
+        if (!lastFixed) return;
+        var blob = new Blob([JSON.stringify(lastFixed, null, 2)], { type: 'application/geo+json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = 'eudr-fixed.geojson';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      input.value = JSON.stringify(SAMPLES.broken, null, 2);
+
+      // Same lightweight visit counter as the hub homepage (path + referrer only; never your GeoJSON)
+      (function () {
+        var p = new URLSearchParams(location.search);
+        if (p.get('me') === '1') { localStorage.setItem('li_ignore_owner', '1'); return; }
+        if (localStorage.getItem('li_ignore_owner') === '1' || sessionStorage.getItem('ec_visit_pinged_eudr')) return;
+        sessionStorage.setItem('ec_visit_pinged_eudr', '1');
+        fetch('https://licitaiberia.com/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site: 'eurocomply', path: location.pathname, ref: document.referrer || '' }), keepalive: true }).catch(function () {});
+      })();
+    })();
+  </script>
+</body>
+</html>

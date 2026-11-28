@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free CBAM Calculator 2026 — Estimate CBAM Certificates &amp; Cost in EUR</title>
+  <meta name="description" content="Free CBAM calculator for 2026: estimate embedded emissions, CBAM certificates and cost in EUR from CN code, tonnes and origin country. Includes 2026–2034 free-allocation phase-in, default-value mark-ups, Art. 9 carbon price deduction and the 50-tonne de minimis rule." />
+  <link rel="canonical" href="https://epinto1000-a11y.github.io/eurocomply-mcp-suite/cbam-calculator/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EuroComply Data" />
+  <meta property="og:title" content="Free CBAM Calculator 2026 — Certificates &amp; Cost in EUR" />
+  <meta property="og:description" content="Estimate your EU CBAM certificate liability for steel, aluminium, cement, fertilisers, hydrogen and electricity imports — with the 2026–2034 phase-in." />
+  <meta property="og:url" content="https://epinto1000-a11y.github.io/eurocomply-mcp-suite/cbam-calculator/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/epinto1000-a11y/eurocomply-mcp-suite/main/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free CBAM Calculator 2026" />
+  <meta name="twitter:description" content="Estimate CBAM certificates and cost in EUR from CN code, tonnes and origin." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free CBAM Calculator 2026",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web browser",
+    "url": "https://epinto1000-a11y.github.io/eurocomply-mcp-suite/cbam-calculator/",
+    "description": "Client-side estimator of EU Carbon Border Adjustment Mechanism (Regulation (EU) 2023/956) certificate quantities and costs for imports of CBAM goods.",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "publisher": { "@type": "Organization", "name": "EuroComply Data", "url": "https://apify.com/eurocomply_data" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How is the CBAM cost calculated in 2026?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Embedded emissions (tonnes of goods × tCO2e per tonne) are multiplied by the CBAM factor for the year — 2.5% in 2026, reflecting the 97.5% EU ETS free allocation still granted to EU producers — and by the CBAM certificate price. Any carbon price effectively paid in the country of origin is then deducted. One CBAM certificate covers one tonne of CO2e." }
+      },
+      {
+        "@type": "Question",
+        "name": "Which goods are covered by CBAM?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Goods listed in Annex I of Regulation (EU) 2023/956: cement, iron and steel (including many Chapter 73 articles such as screws, tubes and structures), aluminium, fertilisers, hydrogen and electricity, identified by their CN codes. Ferrous and aluminium scrap and some ferro-alloys are excluded." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the CBAM 50-tonne de minimis exemption?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Since the 2025 CBAM simplification (Regulation (EU) 2025/2083), importers whose cumulative imports of CBAM goods stay at or below 50 tonnes per calendar year are exempt from CBAM obligations. Electricity and hydrogen do not benefit from this threshold. The threshold is cumulative per importer, so enter your annual total for an accurate result." }
+      },
+      {
+        "@type": "Question",
+        "name": "What CBAM certificate price should I use?",
+        "acceptedAnswer": { "@type": "Answer", "text": "CBAM certificate prices follow the EU ETS allowance (EUA) auction price. For 2026 the price is set as a quarterly average of EU ETS auction prices, and from 2027 as a weekly average. This calculator uses 75 EUR/tCO2e by default, the same default as the EuroComply CBAM Actor; replace it with your own EUA price assumption." }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I use default values or actual emissions?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Default values are a fallback and carry a statutory mark-up that increases over time, so they usually produce a higher liability. Verified actual installation emissions from your supplier generally lower the cost. Enter actual direct (and, where relevant, indirect) emissions in tCO2e per tonne to compare." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1020; --surface:#121a30; --surface-2:#182342; --border:#25345d; --text:#e8eefc; --muted:#9eb0d6; --accent:#3b82f6; --accent-2:#10b981; --warn:#f59e0b; --radius:14px; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(circle at top right,#16244b 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:#7cc0ff; text-decoration:none; } a:hover { text-decoration:underline; }
+    .container { max-width:1140px; margin:0 auto; padding:0 20px; }
+    header { border-bottom:1px solid var(--border); background:rgba(11,16,32,0.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:20; }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding:14px 0; gap:16px; flex-wrap:wrap; }
+    .brand { font-weight:800; font-size:1.15rem; letter-spacing:-0.02em; color:#fff; display:flex; align-items:center; gap:10px; }
+    .brand-dot { width:10px; height:10px; border-radius:50%; background:var(--accent-2); box-shadow:0 0 10px var(--accent-2); }
+    .nav-links { display:flex; gap:18px; align-items:center; font-size:0.92rem; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:10px; font-weight:600; font-size:0.92rem; border:1px solid transparent; cursor:pointer; transition:0.15s ease; font-family:inherit; }
+    .btn-primary { background:var(--accent); color:#fff; } .btn-primary:hover { background:#2563eb; text-decoration:none; }
+    .btn-outline { background:transparent; border-color:var(--border); color:var(--text); } .btn-outline:hover { border-color:var(--accent); background:rgba(59,130,246,0.1); text-decoration:none; }
+    .hero { padding:48px 0 20px; text-align:center; }
+    .badge-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+    .pill { font-size:0.8rem; font-weight:600; padding:5px 12px; border-radius:999px; background:rgba(59,130,246,0.14); border:1px solid rgba(59,130,246,0.35); color:#a7d1ff; }
+    .pill-green { background:rgba(16,185,129,0.14); border-color:rgba(16,185,129,0.35); color:#6ee7b7; }
+    h1 { font-size:clamp(1.9rem,4.2vw,3rem); line-height:1.12; margin:0 auto 14px; max-width:880px; letter-spacing:-0.03em; }
+    .hero p { color:var(--muted); max-width:720px; margin:0 auto; font-size:1.05rem; }
+    .section { padding:28px 0; }
+    .section h2 { margin:0 0 12px; font-size:1.5rem; letter-spacing:-0.02em; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+    .tool { display:grid; grid-template-columns:1fr 1.1fr; gap:24px; }
+    @media (max-width:900px) { .tool { grid-template-columns:1fr; } }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:520px) { .grid2 { grid-template-columns:1fr; } }
+    .field { margin-bottom:12px; }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    input, select { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0c1326; color:#fff; font-size:0.9rem; font-family:inherit; }
+    .hint { font-size:0.78rem; color:var(--muted); margin:4px 0 0; }
+    fieldset { border:1px dashed var(--border); border-radius:10px; padding:12px 14px 2px; margin:4px 0 12px; }
+    legend { font-size:0.82rem; color:#93c5fd; font-weight:700; padding:0 6px; }
+    .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:14px; }
+    .kpi { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+    .kpi .k { font-size:0.78rem; color:var(--muted); font-weight:600; }
+    .kpi .v { font-size:1.45rem; font-weight:800; color:#fff; letter-spacing:-0.02em; }
+    .kpi.main { border-color:rgba(16,185,129,0.6); background:rgba(16,185,129,0.08); }
+    .banner { border-radius:10px; padding:10px 14px; margin-bottom:12px; font-weight:600; font-size:0.92rem; }
+    .ok { background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); color:#a7f3d0; }
+    .bad { background:rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.45); color:#fecaca; }
+    .mid { background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fde68a; }
+    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:#93c5fd; font-weight:700; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .notes { font-size:0.82rem; color:var(--muted); padding-left:18px; margin:10px 0 0; }
+    .cta { margin-top:16px; padding:16px; border-radius:12px; background:linear-gradient(135deg,rgba(59,130,246,0.18),rgba(16,185,129,0.14)); border:1px solid rgba(59,130,246,0.45); }
+    .cta h3 { margin:0 0 6px; font-size:1.05rem; color:#fff; }
+    .cta p { margin:0 0 10px; color:#cfe0ff; font-size:0.9rem; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .content p, .content li { color:#cdd9f3; font-size:0.95rem; }
+    .content h3 { margin:18px 0 6px; font-size:1.08rem; color:#fff; }
+    .formula { background:#090e1c; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-family:Consolas,monospace; font-size:0.85rem; color:#c9e2ff; overflow-x:auto; }
+    details { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+    summary { cursor:pointer; font-weight:700; color:#fff; }
+    details p { margin:8px 0 0; color:#cdd9f3; font-size:0.93rem; }
+    .disclaimer { font-size:0.84rem; color:#fde68a; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:12px 14px; }
+    footer { border-top:1px solid var(--border); margin-top:40px; padding:26px 0; color:var(--muted); font-size:0.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+    :focus-visible { outline:2px solid #7cc0ff; outline-offset:2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="../"><span class="brand-dot" aria-hidden="true"></span> EuroComply Data</a>
+      <div class="nav-links">
+        <a href="../#free-tools">Free Tools</a>
+        <a href="../eudr-geojson-validator/">EUDR GeoJSON Validator</a>
+        <a href="../#catalog">10 Actors</a>
+        <a class="btn btn-primary" href="https://apify.com/eurocomply_data/eu-cbam-compliance-calculator" target="_blank" rel="noopener">CBAM API &amp; MCP &rarr;</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill pill-green">Free · no login · runs in your browser</span>
+        <span class="pill">Regulation (EU) 2023/956</span>
+        <span class="pill">Definitive period 2026+</span>
+      </div>
+      <h1>Free CBAM Calculator 2026</h1>
+      <p>Estimate the CBAM certificates and cost in EUR for an import of steel, aluminium, cement, fertilisers, hydrogen or electricity — with the 2026–2034 free-allocation phase-in, default-value mark-ups, carbon price paid at origin and the 50-tonne de minimis threshold.</p>
+    </section>
+
+    <section class="section" aria-labelledby="calc-h">
+      <h2 id="calc-h" class="sr-only">Calculator</h2>
+      <form class="panel tool" id="calc-form" novalidate>
+        <div>
+          <div class="field">
+            <label for="goods">Goods category (CBAM Annex I)</label>
+            <select id="goods"></select>
+          </div>
+          <div class="field">
+            <label for="cn">…or enter your CN code (overrides the category)</label>
+            <input id="cn" type="text" inputmode="numeric" placeholder="e.g. 7208 51 20" autocomplete="off" aria-describedby="cn-hint" />
+            <p class="hint" id="cn-hint">4–8 digits. Matched to the longest Annex I prefix.</p>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="qty" id="qty-label">Quantity imported (tonnes)</label>
+              <input id="qty" type="number" min="0" step="any" value="100" required />
+            </div>
+            <div class="field">
+              <label for="origin">Country of origin</label>
+              <select id="origin"></select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="year">Import year</label>
+              <select id="year"></select>
+            </div>
+            <div class="field">
+              <label for="price">CBAM certificate / EUA price (€/tCO₂e)</label>
+              <input id="price" type="number" min="0" step="0.01" value="75" />
+            </div>
+          </div>
+          <fieldset>
+            <legend>Optional — refine the estimate</legend>
+            <div class="grid2">
+              <div class="field">
+                <label for="actualDirect">Actual direct emissions (tCO₂e/t)</label>
+                <input id="actualDirect" type="number" min="0" step="any" placeholder="EU default" />
+              </div>
+              <div class="field">
+                <label for="actualIndirect">Actual indirect emissions (tCO₂e/t)</label>
+                <input id="actualIndirect" type="number" min="0" step="any" placeholder="EU default" />
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="paid">Carbon price paid in origin (€/tCO₂e)</label>
+                <input id="paid" type="number" min="0" step="any" value="0" />
+              </div>
+              <div class="field">
+                <label for="annual">Your total CBAM imports this year (t)</label>
+                <input id="annual" type="number" min="0" step="any" placeholder="= this shipment" aria-describedby="annual-hint" />
+              </div>
+            </div>
+            <p class="hint" id="annual-hint" style="margin:-4px 0 10px;">Used for the 50 t/year de minimis test (excl. electricity &amp; hydrogen). Leave empty to test this shipment only.</p>
+          </fieldset>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Calculate CBAM cost</button>
+        </div>
+
+        <div>
+          <div id="out" role="region" aria-live="polite" aria-label="CBAM result"></div>
+          <div class="cta">
+            <h3>Hundreds of import lines? Run them all at once.</h3>
+            <p>The <strong>EuroComply EU CBAM Compliance Calculator</strong> Apify Actor runs this exact engine on whole shipment lists — batch CSV/JSON, real-time REST API, or an MCP tool for AI agents — with batch-level de minimis aggregation and CN-code search. Pay per check, no subscription.</p>
+            <div class="row">
+              <a class="btn btn-primary" href="https://apify.com/eurocomply_data/eu-cbam-compliance-calculator" target="_blank" rel="noopener">Run batch on Apify &rarr;</a>
+              <a class="btn btn-outline" href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite/blob/main/n8n-templates/n8n_template_03_cbam_2026_liability_alert.json" target="_blank" rel="noopener">n8n template</a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="section content" aria-labelledby="how-h">
+      <h2 id="how-h">How CBAM costs are calculated</h2>
+      <p>Since 1 January 2026 the EU Carbon Border Adjustment Mechanism (Regulation (EU) 2023/956) is in its <strong>definitive period</strong>: authorised CBAM declarants must buy and surrender CBAM certificates for the embedded emissions of the Annex I goods they import. One certificate equals one tonne of CO₂e. The calculator follows the same steps as the EuroComply CBAM Actor:</p>
+      <div class="formula">embedded tCO₂e = quantity × emission factor (actual, or default × (1 + mark-up))<br>certificates   = embedded tCO₂e × CBAM factor(year)<br>cost (€)       = max(0, certificates × certificate price − embedded tCO₂e × carbon price paid at origin)</div>
+      <h3>1. Embedded emissions</h3>
+      <p>Use verified actual emissions from the producing installation when available. Otherwise default values apply, increased by a mark-up: in this ruleset +10% in 2026, +20% in 2027 and +30% from 2028 (fertilisers +1%, electricity 0%). Indirect emissions (electricity consumed in production) count only for cement, fertilisers and sintered iron ore; for steel, aluminium and hydrogen only direct emissions are priced.</p>
+      <h3>2. Free-allocation phase-in (CBAM factor)</h3>
+      <p>EU producers still receive free EU ETS allowances, so CBAM only charges the share not covered by free allocation. Electricity gets no free allocation, so it pays 100% from 2026.</p>
+      <table id="phase-table"><thead><tr><th scope="col">Year</th><th scope="col" class="num">CBAM factor</th><th scope="col" class="num">Free allocation</th></tr></thead><tbody></tbody></table>
+      <h3>3. Certificate price and carbon price paid abroad</h3>
+      <p>CBAM certificates are priced on EU ETS auction prices (a quarterly average for 2026, weekly averages from 2027). Any carbon price effectively paid in the country of origin (Art. 9) is deducted from the amount due. Goods from EU Member States and from Iceland, Liechtenstein, Norway and Switzerland are outside CBAM.</p>
+      <h3>4. 50-tonne de minimis</h3>
+      <p>Importers bringing in 50 tonnes or less of CBAM goods per calendar year (cumulative, all goods except electricity and hydrogen) are exempt. Enter your annual total to apply the threshold correctly.</p>
+    </section>
+
+    <section class="section" aria-labelledby="faq-h">
+      <h2 id="faq-h">CBAM calculator FAQ</h2>
+      <details><summary>How is the CBAM cost calculated in 2026?</summary><p>Embedded emissions (tonnes × tCO₂e per tonne) are multiplied by the CBAM factor for the year — 2.5% in 2026, reflecting the 97.5% free allocation still granted to EU producers — and by the certificate price. Carbon price effectively paid in the country of origin is then deducted. One certificate covers one tonne of CO₂e.</p></details>
+      <details><summary>Which goods are covered by CBAM?</summary><p>Goods in Annex I of Regulation (EU) 2023/956: cement, iron and steel (including many Chapter 73 articles such as screws, tubes and structures), aluminium, fertilisers, hydrogen and electricity, identified by CN code. Ferrous and aluminium scrap and some ferro-alloys are excluded.</p></details>
+      <details><summary>What is the CBAM 50-tonne de minimis exemption?</summary><p>Since the 2025 CBAM simplification (Regulation (EU) 2025/2083), importers whose cumulative imports of CBAM goods stay at or below 50 tonnes per calendar year are exempt. Electricity and hydrogen do not benefit. The threshold is per importer and per year, so enter your annual total.</p></details>
+      <details><summary>What CBAM certificate price should I use?</summary><p>CBAM certificate prices follow EU ETS allowance auction prices — a quarterly average for 2026 and weekly averages from 2027. The calculator defaults to €75/tCO₂e, the same default as the EuroComply CBAM Actor; replace it with your own EUA price assumption.</p></details>
+      <details><summary>Should I use default values or actual emissions?</summary><p>Default values are a fallback with a rising statutory mark-up, so they usually produce a higher liability. Verified actual installation emissions from your supplier generally reduce the cost. Enter them in the optional fields to compare.</p></details>
+    </section>
+
+    <section class="section">
+      <p class="disclaimer"><strong>Disclaimer:</strong> estimates are informational only and <strong>not legal, customs or tax advice</strong>. Default emission factors in this tool are the EuroComply ruleset's benchmark values and may differ from the official country-specific default values published by the European Commission. Certificate prices, CN classification and verified emissions determine your actual liability — confirm with official EU sources and your customs/CBAM adviser before filing a CBAM declaration. Ruleset: <span id="rules-v"></span>.</p>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>&copy; 2026 EuroComply Data &middot; <a href="../">EU Compliance APIs &amp; MCP hub</a> &middot; Engine <span id="engine-v"></span></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="../eudr-geojson-validator/">Free EUDR GeoJSON Validator</a>
+      <a href="https://apify.com/eurocomply_data" target="_blank" rel="noopener">Apify Store</a>
+      <a href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="calculator.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var C = window.CbamCalculator;
+      var $ = function (id) { return document.getElementById(id); };
+      $('engine-v').textContent = 'v' + C.ENGINE_VERSION;
+      $('rules-v').textContent = C.RULES_VERSION;
+      $('price').value = C.DEFAULT_EU_ETS_PRICE_EUR;
+
+      function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      var eur = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+      var num = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 3 });
+
+      // Goods select grouped by sector
+      var bySector = {};
+      C.CBAM_CN_RULES.forEach(function (r) { (bySector[r.sector] = bySector[r.sector] || []).push(r); });
+      var gHtml = '';
+      Object.keys(bySector).forEach(function (s) {
+        gHtml += '<optgroup label="' + esc(s) + '">' + bySector[s].map(function (r) {
+          var code = r.prefix.length === 8 ? r.prefix.slice(0, 4) + ' ' + r.prefix.slice(4, 6) + ' ' + r.prefix.slice(6) : r.prefix;
+          return '<option value="' + r.prefix + '"' + (r.prefix === '7208' ? ' selected' : '') + '>' + esc(code + ' — ' + r.productGroup) + '</option>';
+        }).join('') + '</optgroup>';
+      });
+      $('goods').innerHTML = gHtml;
+
+      var COUNTRIES = [
+        ['CN', 'China'], ['TR', 'Türkiye'], ['IN', 'India'], ['UA', 'Ukraine'], ['KR', 'South Korea'], ['GB', 'United Kingdom'], ['US', 'United States'],
+        ['RU', 'Russia'], ['VN', 'Vietnam'], ['TW', 'Taiwan'], ['JP', 'Japan'], ['BR', 'Brazil'], ['EG', 'Egypt'], ['MA', 'Morocco'], ['DZ', 'Algeria'],
+        ['AE', 'United Arab Emirates'], ['SA', 'Saudi Arabia'], ['QA', 'Qatar'], ['OM', 'Oman'], ['BH', 'Bahrain'], ['ZA', 'South Africa'], ['MZ', 'Mozambique'],
+        ['ID', 'Indonesia'], ['MY', 'Malaysia'], ['TH', 'Thailand'], ['KZ', 'Kazakhstan'], ['RS', 'Serbia'], ['BA', 'Bosnia and Herzegovina'], ['MK', 'North Macedonia'],
+        ['AL', 'Albania'], ['ME', 'Montenegro'], ['MD', 'Moldova'], ['GE', 'Georgia'], ['AZ', 'Azerbaijan'], ['TN', 'Tunisia'], ['IL', 'Israel'],
+        ['CA', 'Canada'], ['MX', 'Mexico'], ['AR', 'Argentina'], ['CL', 'Chile'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['PK', 'Pakistan'], ['BD', 'Bangladesh'],
+        ['TT', 'Trinidad and Tobago'], ['NG', 'Nigeria'],
+        ['NO', 'Norway (Annex III — exempt)'], ['IS', 'Iceland (Annex III — exempt)'], ['LI', 'Liechtenstein (Annex III — exempt)'], ['CH', 'Switzerland (Annex III — exempt)']
+      ];
+      var oHtml = '<optgroup label="Third countries">' + COUNTRIES.map(function (c) {
+        return '<option value="' + c[0] + '"' + (c[0] === 'TR' ? ' selected' : '') + '>' + esc(c[1]) + ' (' + c[0] + ')</option>';
+      }).join('') + '</optgroup><optgroup label="EU Member States (exempt)">' +
+        Array.from(C.EU_MEMBER_STATES).sort().map(function (c) { return '<option value="' + c + '">' + c + ' — EU</option>'; }).join('') + '</optgroup>';
+      $('origin').innerHTML = oHtml;
+
+      var years = [];
+      for (var y = 2026; y <= 2034; y++) years.push('<option value="' + y + '">' + y + (y === 2026 ? ' (first payable year)' : '') + '</option>');
+      $('year').innerHTML = years.join('');
+
+      // Phase-in table straight from the engine
+      $('phase-table').querySelector('tbody').innerHTML = Object.keys(C.CBAM_PHASE_IN_SCHEDULE).map(function (yr) {
+        var p = C.CBAM_PHASE_IN_SCHEDULE[yr];
+        return '<tr><td>' + yr + '</td><td class="num">' + p.cbamFactorPercent + '%</td><td class="num">' + p.freeAllocationPercent + '%</td></tr>';
+      }).join('');
+
+      function cnValue() { return $('cn').value.trim() || $('goods').value; }
+      function updateUnit() {
+        var info = C.lookupCnCode(cnValue());
+        $('qty-label').textContent = info.unit === 'MWh' ? 'Quantity imported (MWh)' : 'Quantity imported (tonnes)';
+      }
+
+      function optNum(id) { var v = $(id).value.trim(); return v === '' ? undefined : Number(v); }
+
+      function buildItem(year) {
+        var info = C.lookupCnCode(cnValue());
+        var qty = optNum('qty');
+        var item = { cnCode: cnValue(), originCountry: $('origin').value, year: year, euEtsPriceEur: optNum('price'),
+          carbonPricePaidEurPerTonne: optNum('paid') };
+        if (info.unit === 'MWh') item.quantityMWh = qty; else item.quantityTonnes = qty;
+        if (optNum('actualDirect') !== undefined) item.actualDirectEmissions = optNum('actualDirect');
+        if (optNum('actualIndirect') !== undefined) item.actualIndirectEmissions = optNum('actualIndirect');
+        return item;
+      }
+
+      function calc(e) {
+        if (e) e.preventDefault();
+        updateUnit();
+        var year = Number($('year').value);
+        var opts = { annualCumulativeTonnes: optNum('annual') };
+        var r = C.calculateSingle(buildItem(year), opts);
+        var out = $('out');
+        var unit = r.quantityUnit === 'MWh' ? 'MWh' : 't';
+        var h = '';
+        if (r.status === 'invalid_input') {
+          out.innerHTML = '<div class="banner bad">' + esc(r.outOfScopeReason || 'Invalid input.') + '</div>'; return;
+        }
+        if (r.status === 'out_of_scope') {
+          out.innerHTML = '<div class="banner ok">✓ Not subject to CBAM: ' + esc(r.outOfScopeReason) + '</div><p class="hint">CN ' + esc(r.cnCodeNormalized) + '</p>'; return;
+        }
+        if (r.status === 'exempt_origin') {
+          out.innerHTML = '<div class="banner ok">✓ No CBAM certificates due — ' + esc(r.exemptionReason) + '</div><p class="hint">' + esc(r.cnCodeNormalized + ' · ' + r.productGroup) + '</p>'; return;
+        }
+        if (r.status === 'exempt_de_minimis') h += '<div class="banner ok">✓ Exempt under the 50 t de minimis threshold (cumulative ' + num.format(r.cumulativeDeMinimisEligibleTonnes) + ' t). Embedded emissions shown for reference.</div>';
+        else h += '<div class="banner mid">CBAM applies — ' + esc(r.sector) + ' · CN ' + esc(r.cnCodeNormalized) + ' · ' + esc(r.productGroup) + '</div>';
+
+        h += '<div class="kpis">' +
+          '<div class="kpi main"><div class="k">Estimated CBAM cost ' + r.reportingYear + '</div><div class="v">' + eur.format(r.estimatedCbamCostEur) + '</div></div>' +
+          '<div class="kpi"><div class="k">CBAM certificates (gross, 1 = 1 tCO₂e)</div><div class="v">' + num.format(r.grossCertificates) + '</div></div>' +
+          '<div class="kpi"><div class="k">Embedded emissions in scope</div><div class="v">' + num.format(r.certificateScopeEmissionsTco2e) + ' t</div></div>' +
+          '<div class="kpi"><div class="k">Same import at 100% (2034+)</div><div class="v">' + eur.format(r.fullPhaseIn2034CostEur) + '</div></div>' +
+          '</div>';
+
+        h += '<table><tbody>' +
+          '<tr><th scope="row">Quantity</th><td class="num">' + num.format(r.quantityUnit === 'MWh' ? r.quantityMWh : r.quantityTonnes) + ' ' + unit + '</td></tr>' +
+          '<tr><th scope="row">Direct factor (' + (r.dataSource === 'eu_default_fallback' ? 'default +' + r.defaultMarkupPercent + '%' : 'actual/mixed') + ')</th><td class="num">' + num.format(r.directFactorTco2ePerUnit) + ' tCO₂e/' + unit + '</td></tr>' +
+          '<tr><th scope="row">Indirect factor ' + (r.indirectCountedInScope ? '(counted)' : '(not priced for this sector)') + '</th><td class="num">' + num.format(r.indirectFactorTco2ePerUnit) + ' tCO₂e/' + unit + '</td></tr>' +
+          '<tr><th scope="row">CBAM factor ' + r.reportingYear + '</th><td class="num">' + r.cbamFactorPercent + '%</td></tr>' +
+          '<tr><th scope="row">Certificate price</th><td class="num">' + eur.format(r.euEtsPriceEur) + '/tCO₂e</td></tr>' +
+          '<tr><th scope="row">Art. 9 deduction (carbon price paid)</th><td class="num">−' + eur.format(r.carbonPriceCreditEur) + '</td></tr>' +
+          '<tr><th scope="row">Net certificates equivalent</th><td class="num">' + num.format(r.netCertificatesEquivalent) + '</td></tr>' +
+          '</tbody></table>';
+
+        // Phase-in projection for the same import
+        var rows = [];
+        for (var y = 2026; y <= 2034; y++) {
+          var p = C.calculateSingle(buildItem(y), opts);
+          rows.push('<tr' + (y === r.reportingYear ? ' style="background:rgba(59,130,246,0.12)"' : '') + '><td>' + y + '</td><td class="num">' + p.cbamFactorPercent + '%</td><td class="num">' + num.format(p.grossCertificates) + '</td><td class="num">' + eur.format(p.estimatedCbamCostEur) + '</td></tr>');
+        }
+        h += '<h3 style="font-size:0.98rem;margin:16px 0 6px;">Same import, 2026–2034 (constant price &amp; volume)</h3><table><thead><tr><th scope="col">Year</th><th scope="col" class="num">Factor</th><th scope="col" class="num">Certificates</th><th scope="col" class="num">Cost</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+
+        var notes = (r.complianceNotes || []).concat(r.warnings || []);
+        if (notes.length) h += '<ul class="notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+        out.innerHTML = h;
+      }
+
+      $('calc-form').addEventListener('submit', calc);
+      $('goods').addEventListener('change', function () { $('cn').value = ''; calc(); });
+      ['cn', 'qty', 'origin', 'year', 'price', 'actualDirect', 'actualIndirect', 'paid', 'annual'].forEach(function (id) {
+        $(id).addEventListener('change', calc);
+      });
+      calc();
+
+      // Same lightweight visit counter as the hub homepage (path + referrer only)
+      (function () {
+        var p = new URLSearchParams(location.search);
+        if (p.get('me') === '1') { localStorage.setItem('li_ignore_owner', '1'); return; }
+        if (localStorage.getItem('li_ignore_owner') === '1' || sessionStorage.getItem('ec_visit_pinged_cbam')) return;
+        sessionStorage.setItem('ec_visit_pinged_cbam', '1');
+        fetch('https://licitaiberia.com/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site: 'eurocomply', path: location.pathname, ref: document.referrer || '' }), keepalive: true }).catch(function () {});
+      })();
+    })();
+  </script>
+</body>
+</html>

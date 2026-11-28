@@ -3,6 +3,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## EU KYB supplier onboarding (VIES + GLEIF)\n\nPOST a new supplier (EU VAT number and/or LEI) to the webhook. The KYB Verifier checks the VAT number live in VIES and the LEI in GLEIF and returns a trust score; suppliers scoring 75+ are auto-approved, the rest are flagged for manual review (change the threshold in the IF node).\n\nActor: https://apify.com/eurocomply_data/eu-kyb-company-verifier\n\n### Setup (2 min)\n1. Create a free Apify account and copy your API token: https://console.apify.com/account/integrations\n2. In the HTTP Request node, create a **Header Auth** credential: Name = `Authorization`, Value = `Bearer YOUR_APIFY_TOKEN`.\n3. Execute the workflow once with the sample input to check the response.\n\nPricing: pay-per-event on Apify (the free plan includes monthly credit). No data is stored by the workflow.",
+        "height": 520,
+        "width": 420,
+        "color": 5
+      },
+      "id": "setup-sticky-note",
+      "name": "Setup guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        120
+      ]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "eu-kyb-onboarding",
         "responseMode": "responseNode",
@@ -12,7 +28,10 @@
       "name": "Webhook (New EU Supplier)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
@@ -29,7 +48,10 @@
       "name": "EU KYB Live Verifier (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [540, 300],
+      "position": [
+        540,
+        300
+      ],
       "notes": "HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-kyb-company-verifier"
     },
     {
@@ -48,46 +70,89 @@
       "name": "KYB Trust Score >= 75?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [820, 300]
+      "position": [
+        820,
+        300
+      ]
     },
     {
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ onboardingStatus: 'APPROVED', kybTrustScore: $json.kybTrustScore, vatValid: $json.vatValid, leiCode: $json.leiCode }) }}",
-        "options": { "responseCode": 200 }
+        "options": {
+          "responseCode": 200
+        }
       },
       "id": "respond-approved",
       "name": "Auto-Approve Supplier",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1100, 200]
+      "position": [
+        1100,
+        200
+      ]
     },
     {
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ onboardingStatus: 'MANUAL_COMPLIANCE_REVIEW', kybTrustScore: $json.kybTrustScore, flags: $json.flags || [] }) }}",
-        "options": { "responseCode": 200 }
+        "options": {
+          "responseCode": 200
+        }
       },
       "id": "respond-review",
       "name": "Flag for Manual KYB Review",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1100, 420]
+      "position": [
+        1100,
+        420
+      ]
     }
   ],
   "connections": {
     "Webhook (New EU Supplier)": {
-      "main": [[{ "node": "EU KYB Live Verifier (Apify)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "EU KYB Live Verifier (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "EU KYB Live Verifier (Apify)": {
-      "main": [[{ "node": "KYB Trust Score >= 75?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "KYB Trust Score >= 75?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "KYB Trust Score >= 75?": {
       "main": [
-        [{ "node": "Auto-Approve Supplier", "type": "main", "index": 0 }],
-        [{ "node": "Flag for Manual KYB Review", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Auto-Approve Supplier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Flag for Manual KYB Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

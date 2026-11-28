@@ -3,15 +3,39 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## Daily competitor price drop & stock alert\n\nEvery 24h the E-Commerce Price & Stock Monitor checks your competitor product URLs (Shopify JSON + Schema.org, no headless browser) and emails you only when price or availability changed.\n\nEdit the product URLs in the HTTP Request body and set your SMTP credential plus From/To addresses in the Send Email node (or swap it for Gmail, Slack or Telegram).\n\nActor: https://apify.com/eurocomply_data/universal-ecommerce-price-stock-monitor\n\n### Setup (2 min)\n1. Create a free Apify account and copy your API token: https://console.apify.com/account/integrations\n2. In the HTTP Request node, create a **Header Auth** credential: Name = `Authorization`, Value = `Bearer YOUR_APIFY_TOKEN`.\n3. Execute the workflow once with the sample input to check the response.\n\nPricing: pay-per-event on Apify (the free plan includes monthly credit). No data is stored by the workflow.",
+        "height": 520,
+        "width": 420,
+        "color": 5
+      },
+      "id": "setup-sticky-note",
+      "name": "Setup guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        120
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
         }
       },
       "id": "schedule-trigger",
       "name": "Daily Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
@@ -28,7 +52,10 @@
       "name": "Monitor Competitor Prices (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 300],
+      "position": [
+        520,
+        300
+      ],
       "notes": "Set HTTP Header Auth: Name = Authorization, Value = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/universal-ecommerce-price-stock-monitor"
     },
     {
@@ -47,32 +74,67 @@
       "name": "Only Price or Stock Changes",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2,
-      "position": [800, 300]
+      "position": [
+        800,
+        300
+      ]
     },
     {
       "parameters": {
+        "fromEmail": "alerts@yourdomain.com",
+        "toEmail": "you@yourdomain.com",
         "subject": "=[Price/Stock Alert] {{ $json.changeType }} — {{ $json.title }}",
-        "message": "=Product: {{ $json.title }}\nChange: {{ $json.changeType }}\nCurrent Price: {{ $json.price }} {{ $json.currency }}\nPrevious Price: {{ $json.previousPrice }}\nDelta: {{ $json.priceDelta }} ({{ $json.priceDeltaPercent }}%)\nAvailability: {{ $json.availability }}\nURL: {{ $json.url }}",
+        "emailFormat": "text",
+        "text": "=Product: {{ $json.title }}\nChange: {{ $json.changeType }}\nCurrent Price: {{ $json.price }} {{ $json.currency }}\nPrevious Price: {{ $json.previousPrice }}\nDelta: {{ $json.priceDelta }} ({{ $json.priceDeltaPercent }}%)\nAvailability: {{ $json.availability }}\nURL: {{ $json.url }}",
         "options": {}
       },
       "id": "alert-email",
-      "name": "Send Alert Email (Configure SMTP/Gmail)",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [1080, 300],
-      "notes": "Replace this placeholder node with Gmail, Slack, or Telegram to receive instant price-drop & back-in-stock alerts."
+      "name": "Send Price/Stock Alert Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1080,
+        300
+      ],
+      "notes": "Set your SMTP credential and From/To addresses, or replace with Gmail, Slack or Telegram."
     }
   ],
   "connections": {
     "Daily Schedule Trigger": {
-      "main": [[{ "node": "Monitor Competitor Prices (Apify)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Monitor Competitor Prices (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Monitor Competitor Prices (Apify)": {
-      "main": [[{ "node": "Only Price or Stock Changes", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Only Price or Stock Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Only Price or Stock Changes": {
-      "main": [[{ "node": "Send Alert Email (Configure SMTP/Gmail)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Send Price/Stock Alert Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

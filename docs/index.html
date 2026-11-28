@@ -158,6 +158,7 @@
     <div class="container nav">
       <div class="brand"><span class="brand-dot"></span> EuroComply Data</div>
       <div class="nav-links">
+        <a href="#free-tools">Free Tools</a>
         <a href="#catalog">10 Actors</a>
         <a href="#mcp-generator">MCP Config Generator</a>
         <a href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite" target="_blank" rel="noopener">GitHub</a>
@@ -221,22 +222,67 @@
       <div class="section-head">
         <div>
           <h2>Free Instant EU Compliance Tools (No Login Required)</h2>
-          <p class="section-sub">Test 1 check free in your browser — automate thousands of checks via Apify REST API, n8n, or MCP at $0.005/event.</p>
+          <p class="section-sub">Run full client-side checks free in your browser — automate thousands of checks via Apify REST API, n8n, or MCP at $0.005/event.</p>
         </div>
+      </div>
+      <div class="grid" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+        <article class="card" style="border-color:rgba(16,185,129,0.45);">
+          <div>
+            <div class="card-top">
+              <span class="cat">Free Browser Tool &middot; EUDR</span>
+              <span class="status status-live">100% Client-Side</span>
+            </div>
+            <h3>Free EUDR GeoJSON Validator for TRACES NT</h3>
+            <p>Paste or upload GeoJSON plots (up to 3 features free). Detects 3D Z coordinates, unclosed rings, RFC 7946 winding, self-intersections, swapped lat/lon, and &gt;4 ha Point violations — and downloads an auto-fixed GeoJSON.</p>
+            <div class="tags">
+              <span class="tag">TRACES NT Rules</span>
+              <span class="tag">Auto-Fix Download</span>
+              <span class="tag">Geodesic Area</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="price" style="color:#6ee7b7;">Free (up to 3 plots)</span>
+            <div class="card-links">
+              <a class="btn btn-primary" href="eudr-geojson-validator/" style="padding:7px 14px;font-size:0.84rem;">Open EUDR Validator &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" style="border-color:rgba(59,130,246,0.45);">
+          <div>
+            <div class="card-top">
+              <span class="cat">Free Browser Tool &middot; CBAM 2026</span>
+              <span class="status status-live">100% Client-Side</span>
+            </div>
+            <h3>Free CBAM 2026 Cost Calculator</h3>
+            <p>Estimate CBAM certificates and cost in EUR by CN code, tonnes, and origin country. Includes 2026–2034 free-allocation phase-in, statutory default-value mark-ups, Art. 9 carbon price credits, and the 50-tonne de minimis rule.</p>
+            <div class="tags">
+              <span class="tag">CN Code Lookup</span>
+              <span class="tag">2026–2034 Phase-In</span>
+              <span class="tag">Art. 9 Credit</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="price" style="color:#6ee7b7;">Free (single calculation)</span>
+            <div class="card-links">
+              <a class="btn btn-primary" href="cbam-calculator/" style="padding:7px 14px;font-size:0.84rem;">Open CBAM Calculator &rarr;</a>
+            </div>
+          </div>
+        </article>
       </div>
       <div class="gen-box">
         <div>
-          <h3 style="margin:0 0 8px;font-size:1.05rem;color:#6ee7b7;">1. Quick EUDR GeoJSON Check (1 Plot Free)</h3>
-          <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Paste a GeoJSON Polygon/Point below to check 3D Z-altitudes, ring closure, and TRACES NT readiness instantly in your browser.</p>
+          <h3 style="margin:0 0 8px;font-size:1.05rem;color:#6ee7b7;">Quick EUDR GeoJSON Check</h3>
+          <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Paste a GeoJSON Polygon/Point below for a quick check, or open the <a href="eudr-geojson-validator/">full EUDR GeoJSON Validator &amp; Auto-Fixer</a>.</p>
           <textarea id="free-eudr-in" rows="5" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#0c1326;color:#c9e2ff;font-family:Consolas,monospace;font-size:0.8rem;">{"type":"Polygon","coordinates":[[[-9.14,38.72,110],[-9.138,38.72,110],[-9.138,38.722,110],[-9.14,38.722,110]]]}</textarea>
           <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;">
             <button type="button" id="free-eudr-btn" class="btn btn-primary" style="padding:8px 14px;font-size:0.84rem;">Check GeoJSON Free</button>
-            <a href="https://apify.com/eurocomply_data/eu-eudr-geojson-validator" target="_blank" rel="noopener" style="font-size:0.82rem;font-weight:600;">Batch Auto-Fix via API/MCP ($0.005) &rarr;</a>
+            <a href="eudr-geojson-validator/" style="font-size:0.82rem;font-weight:600;">Full Validator &amp; Auto-Fix &rarr;</a>
+            <a href="https://apify.com/eurocomply_data/eu-eudr-geojson-validator" target="_blank" rel="noopener" style="font-size:0.82rem;font-weight:600;">Batch API/MCP ($0.005) &rarr;</a>
           </div>
           <div id="free-eudr-out" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#090e1c;border:1px solid var(--border);font-size:0.82rem;color:#cbd5e1;">Click "Check GeoJSON Free" to run instant client-side diagnostics.</div>
         </div>
         <div>
-          <h3 style="margin:0 0 8px;font-size:1.05rem;color:#93c5fd;">2. EU Regulatory Fine Exposure Calculator (AI Act &amp; NIS2)</h3>
+          <h3 style="margin:0 0 8px;font-size:1.05rem;color:#93c5fd;">EU Regulatory Fine Exposure Calculator (AI Act &amp; NIS2)</h3>
           <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Estimate statutory maximum fine exposure under EU AI Act (Art. 99) and NIS2 Directive based on annual global turnover.</p>
           <div class="input-group">
             <label for="fine-reg">Regulation &amp; Tier</label>
