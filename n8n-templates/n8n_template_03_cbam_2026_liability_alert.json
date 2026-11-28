@@ -1,0 +1,93 @@
+{
+  "name": "EU CBAM 2026 Quarterly Liability & Free Allocation Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cbam-2026-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-cbam",
+      "name": "Webhook (Import Shipment Data)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eurocomply-data--eu-cbam-compliance-calculator.apify.actor/api/calculate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ cnCode: $json.body.cnCode || '7208 10 00', originCountry: $json.body.originCountry || 'TR', quantityTonnes: Number($json.body.quantityTonnes || 120), reportingYear: Number($json.body.reportingYear || 2026), euEtsPriceEur: Number($json.body.euEtsPriceEur || 72) }) }}",
+        "options": {}
+      },
+      "id": "apify-cbam",
+      "name": "EU CBAM 2026 Calculator (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 300],
+      "notes": "HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-cbam-compliance-calculator"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.estimatedCbamCostEur || 0 }}",
+              "operation": "largerEqual",
+              "value2": 5000
+            }
+          ]
+        }
+      },
+      "id": "if-high-liability",
+      "name": "Liability >= EUR 5,000?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [820, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ alert: 'HIGH_CBAM_LIABILITY', action: 'REVIEW_ACTUAL_EMISSIONS_WITH_SUPPLIER', result: $json }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-high",
+      "name": "Return High Liability Alert",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ alert: 'STANDARD_CBAM_LIABILITY', result: $json }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-normal",
+      "name": "Return Standard CBAM Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 420]
+    }
+  ],
+  "connections": {
+    "Webhook (Import Shipment Data)": {
+      "main": [[{ "node": "EU CBAM 2026 Calculator (Apify)", "type": "main", "index": 0 }]]
+    },
+    "EU CBAM 2026 Calculator (Apify)": {
+      "main": [[{ "node": "Liability >= EUR 5,000?", "type": "main", "index": 0 }]]
+    },
+    "Liability >= EUR 5,000?": {
+      "main": [
+        [{ "node": "Return High Liability Alert", "type": "main", "index": 0 }],
+        [{ "node": "Return Standard CBAM Summary", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

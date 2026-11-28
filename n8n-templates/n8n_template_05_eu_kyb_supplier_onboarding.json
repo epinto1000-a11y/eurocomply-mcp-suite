@@ -1,0 +1,93 @@
+{
+  "name": "EU KYB Supplier Onboarding (Live VIES VAT + GLEIF LEI Trust Score)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eu-kyb-onboarding",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-kyb",
+      "name": "Webhook (New EU Supplier)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eurocomply-data--eu-kyb-company-verifier.apify.actor/api/verify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ companyName: $json.body.companyName, vatNumber: $json.body.vatNumber, website: $json.body.website }) }}",
+        "options": {}
+      },
+      "id": "apify-kyb",
+      "name": "EU KYB Live Verifier (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 300],
+      "notes": "HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-kyb-company-verifier"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.kybTrustScore || 0 }}",
+              "operation": "largerEqual",
+              "value2": 75
+            }
+          ]
+        }
+      },
+      "id": "if-trusted",
+      "name": "KYB Trust Score >= 75?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [820, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ onboardingStatus: 'APPROVED', kybTrustScore: $json.kybTrustScore, vatValid: $json.vatValid, leiCode: $json.leiCode }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-approved",
+      "name": "Auto-Approve Supplier",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ onboardingStatus: 'MANUAL_COMPLIANCE_REVIEW', kybTrustScore: $json.kybTrustScore, flags: $json.flags || [] }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-review",
+      "name": "Flag for Manual KYB Review",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 420]
+    }
+  ],
+  "connections": {
+    "Webhook (New EU Supplier)": {
+      "main": [[{ "node": "EU KYB Live Verifier (Apify)", "type": "main", "index": 0 }]]
+    },
+    "EU KYB Live Verifier (Apify)": {
+      "main": [[{ "node": "KYB Trust Score >= 75?", "type": "main", "index": 0 }]]
+    },
+    "KYB Trust Score >= 75?": {
+      "main": [
+        [{ "node": "Auto-Approve Supplier", "type": "main", "index": 0 }],
+        [{ "node": "Flag for Manual KYB Review", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

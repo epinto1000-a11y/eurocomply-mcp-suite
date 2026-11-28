@@ -1,0 +1,93 @@
+{
+  "name": "EU AI Act Risk Tier Triage & Compliance Gatekeeper",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-act-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-ai-act",
+      "name": "Webhook (AI System Intake)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eurocomply-data--eu-ai-act-risk-classifier.apify.actor/api/classify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ systemName: $json.body.systemName || 'Candidate Screening Model', description: $json.body.description || 'Automated CV screening and ranking for job applicants', domain: $json.body.domain || 'employment', role: $json.body.role || 'provider' }) }}",
+        "options": {}
+      },
+      "id": "apify-ai-act",
+      "name": "EU AI Act Risk Classifier (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 300],
+      "notes": "HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-ai-act-risk-classifier"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.riskTier }}",
+              "operation": "regex",
+              "value2": "^(PROHIBITED|HIGH_RISK)$"
+            }
+          ]
+        }
+      },
+      "id": "if-escalate",
+      "name": "Prohibited or High Risk?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [820, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ gateDecision: 'BLOCK_AND_ESCALATE_TO_LEGAL', riskTier: $json.riskTier, obligations: $json.obligations, maxFineEur: $json.maxFineEur }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-block",
+      "name": "Escalate to Legal / AI Governance",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ gateDecision: 'AUTO_APPROVE_WITH_TRANSPARENCY', riskTier: $json.riskTier, obligations: $json.obligations }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-pass",
+      "name": "Approve Low/Limited Risk",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 420]
+    }
+  ],
+  "connections": {
+    "Webhook (AI System Intake)": {
+      "main": [[{ "node": "EU AI Act Risk Classifier (Apify)", "type": "main", "index": 0 }]]
+    },
+    "EU AI Act Risk Classifier (Apify)": {
+      "main": [[{ "node": "Prohibited or High Risk?", "type": "main", "index": 0 }]]
+    },
+    "Prohibited or High Risk?": {
+      "main": [
+        [{ "node": "Escalate to Legal / AI Governance", "type": "main", "index": 0 }],
+        [{ "node": "Approve Low/Limited Risk", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
