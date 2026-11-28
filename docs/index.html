@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EuroComply Data — EU Regulatory Compliance APIs &amp; MCP Servers (CBAM, EUDR, AI Act, NIS2, TARIC)</title>
+  <meta name="description" content="10 production Apify Actors &amp; Native MCP Servers for EU regulatory compliance (CBAM 2026, EUDR GeoJSON, TARIC Customs, EU AI Act, SEPA ISO 20022, NIS2/DORA, EUR-Lex, KYB) plus E-Commerce &amp; B2B Intent. $0.005 pay-per-event." />
+  <meta property="og:title" content="EuroComply Data — EU Compliance APIs &amp; MCP Suite" />
+  <meta property="og:description" content="Batch + Standby REST API + Native MCP Servers for CBAM 2026, EUDR, TARIC, AI Act, SEPA, NIS2/DORA, EUR-Lex &amp; KYB." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/epinto1000-a11y/eurocomply-mcp-suite/main/assets/banner.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://epinto1000-a11y.github.io/eurocomply-mcp-suite/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "EuroComply Data MCP & API Suite",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cloud, REST API, Model Context Protocol (MCP)",
+    "url": "https://apify.com/eurocomply_data",
+    "offers": {
+      "@type": "Offer",
+      "price": "0.005",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #182342;
+      --border: #25345d;
+      --text: #e8eefc;
+      --muted: #9eb0d6;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #16244b 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: #7cc0ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.92rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #2563eb; text-decoration: none; }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); background: rgba(59,130,246,0.1); text-decoration: none; }
+
+    .hero { padding: 64px 0 40px; text-align: center; }
+    .badge-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .pill {
+      font-size: 0.8rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35); color: #a7d1ff;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.3rem); line-height: 1.12; margin: 0 auto 16px; max-width: 860px; letter-spacing: -0.03em; }
+    .hero p { color: var(--muted); max-width: 700px; margin: 0 auto 28px; font-size: 1.08rem; }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    .section { padding: 44px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .section h2 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); margin: 6px 0 0; font-size: 0.95rem; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #3b5998; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .cat { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #93c5fd; }
+    .status { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .status-live { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .status-soon { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .card h3 { margin: 0 0 8px; font-size: 1.12rem; color: #fff; }
+    .card p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag { font-size: 0.74rem; background: var(--surface-2); color: #c7d6f5; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.86rem; }
+    .price { font-weight: 700; color: #fff; }
+    .card-links { display: flex; gap: 12px; font-weight: 600; }
+
+    .gen-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px;
+    }
+    @media (max-width: 860px) { .gen-box { grid-template-columns: 1fr; } }
+    .checklist { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 320px; overflow-y: auto; padding-right: 6px; }
+    .check-item {
+      display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.88rem; cursor: pointer;
+    }
+    .input-group { margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0c1326; color: #fff; font-size: 0.9rem;
+    }
+    pre {
+      margin: 0; background: #090e1c; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; overflow: auto; font-size: 0.82rem; color: #c9e2ff; max-height: 410px;
+    }
+    .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .copy-msg { font-size: 0.82rem; color: #6ee7b7; margin-left: 10px; opacity: 0; transition: opacity 0.2s; }
+    .copy-msg.show { opacity: 1; }
+
+    footer {
+      border-top: 1px solid var(--border); margin-top: 48px; padding: 28px 0;
+      color: var(--muted); font-size: 0.88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="brand-dot"></span> EuroComply Data</div>
+      <div class="nav-links">
+        <a href="#catalog">10 Actors</a>
+        <a href="#mcp-generator">MCP Config Generator</a>
+        <a href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary" href="https://apify.com/eurocomply_data" target="_blank" rel="noopener">Apify Store &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill pill-green">Native MCP Servers (Streamable HTTP)</span>
+        <span class="pill">Batch + Standby REST API</span>
+        <span class="pill">Pay-Per-Event: $0.005</span>
+        <span class="pill">2026 EU Regulations Ready</span>
+      </div>
+      <h1>Production EU Compliance APIs &amp; MCP Servers for AI Agents</h1>
+      <p>
+        Deterministic regulatory engines and live European data verifiers built on Apify. Plug directly into
+        <strong>Claude Desktop</strong>, <strong>Cursor</strong>, <strong>n8n</strong>, <strong>Make</strong>, or any HTTP backend — no subscriptions, pay only per event.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#mcp-generator">Generate MCP Config</a>
+        <a class="btn btn-outline" href="https://apify.com/eurocomply_data" target="_blank" rel="noopener">Explore Apify Profile</a>
+        <a class="btn btn-outline" href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite/tree/main/n8n-templates" target="_blank" rel="noopener">n8n Templates</a>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="section-head">
+        <div>
+          <h2>The EuroComply 10-Actor Suite</h2>
+          <p class="section-sub">Every Actor supports Batch runs, real-time Standby REST API, and native Model Context Protocol (MCP).</p>
+        </div>
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="all">All (10)</button>
+          <button class="filter-btn" data-filter="compliance">EU Compliance (6)</button>
+          <button class="filter-btn" data-filter="live">Live EU Data (2)</button>
+          <button class="filter-btn" data-filter="growth">E-Commerce &amp; B2B (2)</button>
+        </div>
+      </div>
+      <div class="grid" id="actor-grid"></div>
+    </section>
+
+    <section class="section" id="mcp-generator">
+      <div class="section-head">
+        <div>
+          <h2>1-Click MCP Config Generator</h2>
+          <p class="section-sub">Select the EuroComply MCP servers you need and copy a ready-to-use config for Claude Desktop, Cursor, or VS Code. Your token never leaves your browser.</p>
+        </div>
+      </div>
+      <div class="gen-box">
+        <div>
+          <div class="input-group">
+            <label for="client-select">Target MCP Client</label>
+            <select id="client-select">
+              <option value="cursor">Cursor / VS Code / Generic Streamable HTTP</option>
+              <option value="claude">Claude Desktop (via mcp-remote)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="token-input">Apify API Token (optional — stays local in browser)</label>
+            <input id="token-input" type="password" placeholder="apify_api_YOUR_TOKEN" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label>Select MCP Servers</label>
+            <div class="checklist" id="mcp-checklist"></div>
+          </div>
+        </div>
+        <div>
+          <div class="code-head">
+            <strong id="config-filename">mcp.json</strong>
+            <div>
+              <button class="btn btn-primary" id="copy-btn" type="button" style="padding:7px 14px;font-size:0.84rem;">Copy JSON</button>
+              <span class="copy-msg" id="copy-msg">Copied!</span>
+            </div>
+          </div>
+          <pre id="config-output"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>&copy; 2026 EuroComply Data &middot; MIT License Hub &middot; Hosted on Apify Cloud</div>
+    <div style="display:flex;gap:16px;">
+      <a href="https://apify.com/eurocomply_data" target="_blank" rel="noopener">Apify Store</a>
+      <a href="https://github.com/epinto1000-a11y/eurocomply-mcp-suite" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="https://glama.ai/mcp/connectors" target="_blank" rel="noopener">Glama MCP</a>
+    </div>
+  </footer>
+
+  <script>
+    const ACTORS = [
+      {
+        slug: "eu-cbam-compliance-calculator",
+        title: "EU CBAM 2026 Compliance Calculator",
+        category: "compliance",
+        categoryLabel: "EU CBAM",
+        status: "live",
+        event: "cbam-check",
+        desc: "Calculate 2026 CBAM embedded emissions, Reg. 2025/2620 & 2025/2621 mark-ups, free allocation deductions, and Art. 9 carbon price credits.",
+        tags: ["CN Codes", "Electricity 100%", "Art. 9 Credit", "MCP"]
+      },
+      {
+        slug: "eu-eudr-geojson-validator",
+        title: "EU EUDR GeoJSON Validator & Auto-Fixer",
+        category: "compliance",
+        categoryLabel: "EU EUDR",
+        status: "live",
+        event: "eudr-plot-check",
+        desc: "Validate and auto-repair EUDR GeoJSON plots for EU TRACES NT before the Dec 30, 2026 deadline. Antimeridian-safe area, 4 ha polygon rule & winding fixes.",
+        tags: ["TRACES NT", "GeoJSON Auto-Fix", "4 ha Rule", "MCP"]
+      },
+      {
+        slug: "eu-taric-customs-calculator",
+        title: "EU TARIC Customs & Landed Cost Calculator",
+        category: "compliance",
+        categoryLabel: "EU Customs",
+        status: "live",
+        event: "taric-lookup",
+        desc: "Estimate EU customs duties, 27 member-state VAT rates (incl. 2026 EE 24% & RO 21%), CBAM flags, and post-July 2026 €150 B2C rules.",
+        tags: ["27 EU VAT Rates", "Post-July 2026 B2C", "CBAM Flag", "MCP"]
+      },
+      {
+        slug: "eu-ai-act-risk-classifier",
+        title: "EU AI Act Risk Classifier",
+        category: "compliance",
+        categoryLabel: "EU AI Act",
+        status: "live",
+        event: "ai-act-check",
+        desc: "Classify AI systems across Art. 5 prohibited practices, Annex III high-risk tiers, Art. 6(3) derogations, and GPAI 1e25 FLOPs thresholds.",
+        tags: ["Art. 5 Bans", "Annex III", "GPAI 1e25 FLOPs", "MCP"]
+      },
+      {
+        slug: "eu-sepa-iso20022-validator",
+        title: "EU SEPA ISO 20022 XML Validator",
+        category: "compliance",
+        categoryLabel: "EU SEPA",
+        status: "live",
+        event: "sepa-validate",
+        desc: "Validate SEPA pain.001 & pain.008 ISO 20022 XML payment files, IBAN mod-97 checksums, BICs, EPC 2-decimal caps, and 2025/2026 structured address rules.",
+        tags: ["pain.001 / pain.008", "IBAN/BIC", "EPC 2025/2026", "MCP"]
+      },
+      {
+        slug: "eu-nis2-dora-compliance-calculator",
+        title: "EU NIS2 & DORA Compliance Calculator",
+        category: "compliance",
+        categoryLabel: "NIS2 & DORA",
+        status: "soon",
+        event: "nis2-dora-check",
+        desc: "Determine Essential vs. Important NIS2 entity classification, DORA lex specialis precedence, 24h/72h/1m incident deadlines, and maximum fine exposure.",
+        tags: ["Essential/Important", "DORA Lex Specialis", "Deadlines", "MCP"]
+      },
+      {
+        slug: "eu-eurlex-legislation-monitor",
+        title: "EU EUR-Lex Live Legislation Monitor",
+        category: "live",
+        categoryLabel: "Live EU Law",
+        status: "soon",
+        event: "eurlex-document",
+        desc: "Query and track live EU regulations, directives, CELEX documents, and regulatory updates straight from EUR-Lex in structured JSON.",
+        tags: ["Live EUR-Lex", "CELEX", "Regulatory Alerts", "MCP"]
+      },
+      {
+        slug: "eu-kyb-company-verifier",
+        title: "EU KYB Live Company Verifier",
+        category: "live",
+        categoryLabel: "Live EU KYB",
+        status: "soon",
+        event: "kyb-check",
+        desc: "Verify European B2B suppliers in real time using official EU VIES VAT, GLEIF LEI registry, and domain health checks with a 0–100 KYB trust score.",
+        tags: ["EU VIES VAT", "GLEIF LEI", "Trust Score", "MCP"]
+      },
+      {
+        slug: "universal-ecommerce-price-stock-monitor",
+        title: "Universal E-Commerce Price & Stock Monitor",
+        category: "growth",
+        categoryLabel: "E-Commerce",
+        status: "soon",
+        event: "product-check",
+        desc: "Lightweight price-drop and stock-alert monitor supporting Shopify JSON endpoints and universal Schema.org / OpenGraph product pages.",
+        tags: ["Shopify JSON", "Schema.org", "Price Drops", "MCP"]
+      },
+      {
+        slug: "b2b-buying-intent-signal-finder",
+        title: "B2B Buying Intent Signal Finder",
+        category: "growth",
+        categoryLabel: "B2B Intent",
+        status: "soon",
+        event: "intent-lead",
+        desc: "Discover live B2B buying intent signals, tool-switching requests, and pain points across public technical communities.",
+        tags: ["Live Signals", "Lead Scoring", "n8n Ready", "MCP"]
+      }
+    ];
+
+    const grid = document.getElementById("actor-grid");
+    const checklist = document.getElementById("mcp-checklist");
+    const clientSelect = document.getElementById("client-select");
+    const tokenInput = document.getElementById("token-input");
+    const outputEl = document.getElementById("config-output");
+    const filenameEl = document.getElementById("config-filename");
+
+    let currentFilter = "all";
+    const selectedSlugs = new Set(ACTORS.filter(a => a.status === "live").map(a => a.slug));
+
+    function renderCards() {
+      const items = currentFilter === "all" ? ACTORS : ACTORS.filter(a => a.category === currentFilter);
+      grid.innerHTML = items.map(a => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="cat">${a.categoryLabel}</span>
+              <span class="status ${a.status === 'live' ? 'status-live' : 'status-soon'}">
+                ${a.status === 'live' ? 'Live Now' : 'Publishing Today'}
+              </span>
+            </div>
+            <h3>${a.title}</h3>
+            <p>${a.desc}</p>
+            <div class="tags">${a.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+          </div>
+          <div class="card-footer">
+            <span class="price">$0.005 <span style="color:var(--muted);font-weight:400;">/ ${a.event}</span></span>
+            <div class="card-links">
+              <a href="https://apify.com/eurocomply_data/${a.slug}" target="_blank" rel="noopener">Apify Store &rarr;</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderChecklist() {
+      checklist.innerHTML = ACTORS.map(a => `
+        <label class="check-item">
+          <input type="checkbox" value="${a.slug}" ${selectedSlugs.has(a.slug) ? "checked" : ""} />
+          <span>${a.title}</span>
+        </label>
+      `).join("");
+      checklist.querySelectorAll("input").forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedSlugs.add(cb.value);
+          else selectedSlugs.delete(cb.value);
+          renderConfig();
+        });
+      });
+    }
+
+    function renderConfig() {
+      const token = tokenInput.value.trim() || "apify_api_YOUR_TOKEN";
+      const mode = clientSelect.value;
+      const mcpServers = {};
+      ACTORS.filter(a => selectedSlugs.has(a.slug)).forEach(a => {
+        const url = `https://eurocomply-data--${a.slug}.apify.actor/mcp`;
+        if (mode === "claude") {
+          mcpServers[a.slug] = {
+            command: "npx",
+            args: ["-y", "mcp-remote", url, "--header", `Authorization: Bearer ${token}`]
+          };
+        } else {
+          mcpServers[a.slug] = {
+            type: "http",
+            url,
+            headers: { Authorization: `Bearer ${token}` }
+          };
+        }
+      });
+      filenameEl.textContent = mode === "claude" ? "claude_desktop_config.json" : ".cursor/mcp.json";
+      outputEl.textContent = JSON.stringify({ mcpServers }, null, 2);
+    }
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      if (!e.target.matches(".filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      currentFilter = e.target.dataset.filter;
+      renderCards();
+    });
+
+    clientSelect.addEventListener("change", renderConfig);
+    tokenInput.addEventListener("input", renderConfig);
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(outputEl.textContent);
+      const msg = document.getElementById("copy-msg");
+      msg.classList.add("show");
+      setTimeout(() => msg.classList.remove("show"), 1800);
+    });
+
+    renderCards();
+    renderChecklist();
+    renderConfig();
+  </script>
+</body>
+</html>
