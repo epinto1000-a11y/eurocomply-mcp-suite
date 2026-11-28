@@ -12,6 +12,7 @@
     { "name": "eu-eurlex-legislation-monitor", "url": "https://eurocomply-data--eu-eurlex-legislation-monitor.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-eurlex-legislation-monitor", "category": "EU Legislation Live" },
     { "name": "eu-kyb-company-verifier", "url": "https://eurocomply-data--eu-kyb-company-verifier.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-kyb-company-verifier", "category": "EU KYB Live" },
     { "name": "universal-ecommerce-price-stock-monitor", "url": "https://eurocomply-data--universal-ecommerce-price-stock-monitor.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/universal-ecommerce-price-stock-monitor", "category": "E-Commerce Monitoring" },
-    { "name": "b2b-buying-intent-signal-finder", "url": "https://eurocomply-data--b2b-buying-intent-signal-finder.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/b2b-buying-intent-signal-finder", "category": "B2B Lead Generation" }
+    { "name": "b2b-buying-intent-signal-finder", "url": "https://eurocomply-data--b2b-buying-intent-signal-finder.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/b2b-buying-intent-signal-finder", "category": "B2B Lead Generation" },
+    { "name": "eu-public-tenders-procurement-monitor", "url": "https://eurocomply-data--eu-public-tenders-procurement-monitor.apify.actor/mcp", "storeUrl": "https://apify.com/eurocomply_data/eu-public-tenders-procurement-monitor", "category": "EU Public Tenders (LicitaIbéria)" }
   ]
 }
