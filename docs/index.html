@@ -217,6 +217,49 @@
       </div>
     </section>
 
+    <section class="section" id="free-tools">
+      <div class="section-head">
+        <div>
+          <h2>Free Instant EU Compliance Tools (No Login Required)</h2>
+          <p class="section-sub">Test 1 check free in your browser — automate thousands of checks via Apify REST API, n8n, or MCP at $0.005/event.</p>
+        </div>
+      </div>
+      <div class="gen-box">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:1.05rem;color:#6ee7b7;">1. Quick EUDR GeoJSON Check (1 Plot Free)</h3>
+          <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Paste a GeoJSON Polygon/Point below to check 3D Z-altitudes, ring closure, and TRACES NT readiness instantly in your browser.</p>
+          <textarea id="free-eudr-in" rows="5" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#0c1326;color:#c9e2ff;font-family:Consolas,monospace;font-size:0.8rem;">{"type":"Polygon","coordinates":[[[-9.14,38.72,110],[-9.138,38.72,110],[-9.138,38.722,110],[-9.14,38.722,110]]]}</textarea>
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="free-eudr-btn" class="btn btn-primary" style="padding:8px 14px;font-size:0.84rem;">Check GeoJSON Free</button>
+            <a href="https://apify.com/eurocomply_data/eu-eudr-geojson-validator" target="_blank" rel="noopener" style="font-size:0.82rem;font-weight:600;">Batch Auto-Fix via API/MCP ($0.005) &rarr;</a>
+          </div>
+          <div id="free-eudr-out" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#090e1c;border:1px solid var(--border);font-size:0.82rem;color:#cbd5e1;">Click "Check GeoJSON Free" to run instant client-side diagnostics.</div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:1.05rem;color:#93c5fd;">2. EU Regulatory Fine Exposure Calculator (AI Act &amp; NIS2)</h3>
+          <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Estimate statutory maximum fine exposure under EU AI Act (Art. 99) and NIS2 Directive based on annual global turnover.</p>
+          <div class="input-group">
+            <label for="fine-reg">Regulation &amp; Tier</label>
+            <select id="fine-reg">
+              <option value="ai_ban">EU AI Act — Art. 5 Prohibited Practice (max €35M or 7%)</option>
+              <option value="ai_high" selected>EU AI Act — Annex III High-Risk Non-Compliance (max €15M or 3%)</option>
+              <option value="nis2_ess">NIS2 Directive — Essential Entity (max €10M or 2%)</option>
+              <option value="nis2_imp">NIS2 Directive — Important Entity (max €7M or 1.4%)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="fine-rev">Annual Global Turnover (EUR)</label>
+            <input id="fine-rev" type="number" value="25000000" min="0" step="1000000" />
+          </div>
+          <div id="free-fine-out" style="padding:12px;border-radius:8px;background:#090e1c;border:1px solid #f59e0b;font-size:0.88rem;color:#fde68a;"></div>
+          <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;font-weight:600;">
+            <a href="https://apify.com/eurocomply_data/eu-ai-act-risk-classifier" target="_blank" rel="noopener">Run Full EU AI Act Classifier &rarr;</a>
+            <a href="https://apify.com/eurocomply_data/eu-nis2-dora-compliance-calculator" target="_blank" rel="noopener">Run NIS2 &amp; DORA Calculator &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="sandbox">
       <div class="section-head">
         <div>
@@ -571,6 +614,46 @@
     });
 
     renderSandbox("eudr");
+
+    // Free Tool 1: Client-side quick EUDR GeoJSON check
+    document.getElementById("free-eudr-btn").addEventListener("click", () => {
+      const out = document.getElementById("free-eudr-out");
+      try {
+        const g = JSON.parse(document.getElementById("free-eudr-in").value);
+        const issues = [];
+        const coords = g.type === "Polygon" ? (g.coordinates?.[0] || []) : g.type === "Point" ? [g.coordinates] : [];
+        if (!coords.length) issues.push("Unsupported or empty geometry (expected Polygon or Point).");
+        if (coords.some(c => Array.isArray(c) && c.length > 2)) issues.push("3D Z-altitude coordinates detected (rejected by EU TRACES NT).");
+        if (g.type === "Polygon" && coords.length >= 3) {
+          const first = coords[0], last = coords[coords.length - 1];
+          if (first[0] !== last[0] || first[1] !== last[1]) issues.push("Exterior ring is not closed (first and last vertex must match).");
+        }
+        out.innerHTML = issues.length
+          ? `<strong style="color:#fca5a5;">⚠ ${issues.length} TRACES NT issue(s) found:</strong><ul style="margin:6px 0 0 18px;padding:0;">${issues.map(i => `<li>${i}</li>`).join("")}</ul><div style="margin-top:6px;color:#6ee7b7;">Use our Apify Actor with <code>autoFix: true</code> to repair automatically + check geodesic area &gt; 4 ha.</div>`
+          : `<strong style="color:#6ee7b7;">✓ Basic syntax OK!</strong> Run the full Apify Actor for antimeridian geodesic area (&gt;4 ha rule), self-intersection checks &amp; RFC 7946 winding.`;
+      } catch (e) {
+        out.innerHTML = `<strong style="color:#fca5a5;">Invalid JSON:</strong> ${e.message}`;
+      }
+    });
+
+    // Free Tool 2: EU AI Act & NIS2 Statutory Fine Exposure Calculator
+    function updateFineCalc() {
+      const mode = document.getElementById("fine-reg").value;
+      const rev = Math.max(0, Number(document.getElementById("fine-rev").value || 0));
+      const rules = {
+        ai_ban: { cap: 35000000, pct: 0.07, label: "EU AI Act Art. 99(3)" },
+        ai_high: { cap: 15000000, pct: 0.03, label: "EU AI Act Art. 99(4)" },
+        nis2_ess: { cap: 10000000, pct: 0.02, label: "NIS2 Art. 34(4)" },
+        nis2_imp: { cap: 7000000, pct: 0.014, label: "NIS2 Art. 34(5)" }
+      };
+      const r = rules[mode] || rules.ai_high;
+      const exposure = Math.max(r.cap, rev * r.pct);
+      const fmt = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(exposure);
+      document.getElementById("free-fine-out").innerHTML = `<strong>Maximum Statutory Exposure (${r.label}):</strong> <span style="font-size:1.15rem;color:#fff;">${fmt}</span><div style="font-size:0.78rem;color:#cbd5e1;margin-top:4px;">Whichever is higher: flat statutory cap or ${(r.pct * 100).toFixed(1)}% of global annual turnover.</div>`;
+    }
+    document.getElementById("fine-reg").addEventListener("change", updateFineCalc);
+    document.getElementById("fine-rev").addEventListener("input", updateFineCalc);
+    updateFineCalc();
   </script>
 </body>
 </html>
