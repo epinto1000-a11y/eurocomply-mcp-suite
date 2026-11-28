@@ -22,7 +22,12 @@ jobs:
                 "eu-eudr-geojson-validator",
                 "eu-taric-customs-calculator",
                 "eu-ai-act-risk-classifier",
-                "eu-sepa-iso20022-validator"
+                "eu-sepa-iso20022-validator",
+                "eu-nis2-dora-compliance-calculator",
+                "eu-eurlex-legislation-monitor",
+                "eu-kyb-company-verifier",
+                "universal-ecommerce-price-stock-monitor",
+                "b2b-buying-intent-signal-finder"
               ];
               for (const slug of publicActors) {
                 const r = await fetch("https://apify.com/eurocomply_data/" + slug);

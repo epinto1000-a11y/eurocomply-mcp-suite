@@ -44,6 +44,11 @@ jobs:
             "mcp-registry/eu-taric-customs-calculator.server.json"
             "mcp-registry/eu-ai-act-risk-classifier.server.json"
             "mcp-registry/eu-sepa-iso20022-validator.server.json"
+            "mcp-registry/eu-nis2-dora-compliance-calculator.server.json"
+            "mcp-registry/eu-eurlex-legislation-monitor.server.json"
+            "mcp-registry/eu-kyb-company-verifier.server.json"
+            "mcp-registry/universal-ecommerce-price-stock-monitor.server.json"
+            "mcp-registry/b2b-buying-intent-signal-finder.server.json"
           )
           for manifest in "${SERVERS[@]}"; do
             echo "=== Publishing ${manifest} ==="
