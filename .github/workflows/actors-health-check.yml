@@ -1,0 +1,33 @@
+name: EuroComply Actors & Hub Health Check
+
+on:
+  schedule:
+    - cron: '30 7 * * 1' # Every Monday at 07:30 UTC
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check EuroComply Hub & Public Apify Actors
+        run: |
+          node -e '
+            (async () => {
+              const hub = await fetch("https://epinto1000-a11y.github.io/eurocomply-mcp-suite/");
+              if (!hub.ok) throw new Error("EuroComply Hub HTTP " + hub.status);
+              console.log("OK Hub:", hub.status);
+
+              const publicActors = [
+                "eu-cbam-compliance-calculator",
+                "eu-eudr-geojson-validator",
+                "eu-taric-customs-calculator",
+                "eu-ai-act-risk-classifier",
+                "eu-sepa-iso20022-validator"
+              ];
+              for (const slug of publicActors) {
+                const r = await fetch("https://apify.com/eurocomply_data/" + slug);
+                if (!r.ok) throw new Error("Actor " + slug + " HTTP " + r.status);
+                console.log("OK Actor:", slug, r.status);
+              }
+            })().catch((e) => { console.error(e); process.exit(1); });
+          '
