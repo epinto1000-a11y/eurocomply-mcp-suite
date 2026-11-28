@@ -1,0 +1,26 @@
+{
+    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name":  "io.github.epinto1000-a11y/universal-ecommerce-price-stock-monitor",
+    "title":  "Universal E-Commerce Price \u0026 Stock Monitor",
+    "description":  "Monitor product prices, discounts, and stock availability via Shopify JSON and Schema.org.",
+    "version":  "1.0.5",
+    "websiteUrl":  "https://apify.com/eurocomply_data/universal-ecommerce-price-stock-monitor",
+    "repository":  {
+                       "url":  "https://github.com/epinto1000-a11y/eurocomply-mcp-suite",
+                       "source":  "github"
+                   },
+    "remotes":  [
+                    {
+                        "type":  "streamable-http",
+                        "url":  "https://eurocomply-data--universal-ecommerce-price-stock-monitor.apify.actor/mcp",
+                        "headers":  [
+                                        {
+                                            "name":  "Authorization",
+                                            "description":  "Apify API token formatted as: Bearer apify_api_YOUR_TOKEN",
+                                            "isRequired":  true,
+                                            "isSecret":  true
+                                        }
+                                    ]
+                    }
+                ]
+}

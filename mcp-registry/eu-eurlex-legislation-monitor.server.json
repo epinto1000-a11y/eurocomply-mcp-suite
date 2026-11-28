@@ -1,0 +1,26 @@
+{
+    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name":  "io.github.epinto1000-a11y/eu-eurlex-legislation-monitor",
+    "title":  "EU EUR-Lex Live Legislation Monitor",
+    "description":  "Search and monitor live EU legislation, regulations, and directives directly from EUR-Lex.",
+    "version":  "1.0.5",
+    "websiteUrl":  "https://apify.com/eurocomply_data/eu-eurlex-legislation-monitor",
+    "repository":  {
+                       "url":  "https://github.com/epinto1000-a11y/eurocomply-mcp-suite",
+                       "source":  "github"
+                   },
+    "remotes":  [
+                    {
+                        "type":  "streamable-http",
+                        "url":  "https://eurocomply-data--eu-eurlex-legislation-monitor.apify.actor/mcp",
+                        "headers":  [
+                                        {
+                                            "name":  "Authorization",
+                                            "description":  "Apify API token formatted as: Bearer apify_api_YOUR_TOKEN",
+                                            "isRequired":  true,
+                                            "isSecret":  true
+                                        }
+                                    ]
+                    }
+                ]
+}

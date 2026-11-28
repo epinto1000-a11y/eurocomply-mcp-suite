@@ -1,0 +1,26 @@
+{
+    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name":  "io.github.epinto1000-a11y/eu-taric-customs-calculator",
+    "title":  "EU TARIC Customs \u0026 Landed Cost Calculator",
+    "description":  "Calculate EU TARIC customs duties, VAT by member state, CBAM flags, and post-July 2026 rules.",
+    "version":  "1.0.6",
+    "websiteUrl":  "https://apify.com/eurocomply_data/eu-taric-customs-calculator",
+    "repository":  {
+                       "url":  "https://github.com/epinto1000-a11y/eurocomply-mcp-suite",
+                       "source":  "github"
+                   },
+    "remotes":  [
+                    {
+                        "type":  "streamable-http",
+                        "url":  "https://eurocomply-data--eu-taric-customs-calculator.apify.actor/mcp",
+                        "headers":  [
+                                        {
+                                            "name":  "Authorization",
+                                            "description":  "Apify API token formatted as: Bearer apify_api_YOUR_TOKEN",
+                                            "isRequired":  true,
+                                            "isSecret":  true
+                                        }
+                                    ]
+                    }
+                ]
+}

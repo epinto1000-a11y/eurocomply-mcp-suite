@@ -1,0 +1,52 @@
+name: Publish EuroComply MCP Servers to Official MCP Registry
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'mcp-registry/**'
+      - '.github/workflows/publish-mcp.yml'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.21
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error "${base_url}/${archive}" -o "${archive}"
+          tar -xzf "${archive}"
+          chmod +x ./mcp-publisher
+
+      - name: Login to MCP Registry via GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish public MCP servers
+        run: |
+          set -euo pipefail
+          SERVERS=(
+            "mcp-registry/eu-cbam-compliance-calculator.server.json"
+            "mcp-registry/eu-eudr-geojson-validator.server.json"
+            "mcp-registry/eu-taric-customs-calculator.server.json"
+            "mcp-registry/eu-ai-act-risk-classifier.server.json"
+            "mcp-registry/eu-sepa-iso20022-validator.server.json"
+          )
+          for manifest in "${SERVERS[@]}"; do
+            echo "=== Publishing ${manifest} ==="
+            ./mcp-publisher validate "${manifest}"
+            ./mcp-publisher publish "${manifest}" || echo "Warning: publish returned non-zero for ${manifest} (may already exist at this version)"
+          done

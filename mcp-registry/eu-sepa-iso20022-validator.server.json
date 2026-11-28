@@ -1,0 +1,26 @@
+{
+    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name":  "io.github.epinto1000-a11y/eu-sepa-iso20022-validator",
+    "title":  "EU SEPA ISO 20022 XML Validator",
+    "description":  "Validate SEPA pain.001/pain.008 ISO 20022 XML files, IBANs, BICs, and EPC 2025/2026 rules.",
+    "version":  "1.0.4",
+    "websiteUrl":  "https://apify.com/eurocomply_data/eu-sepa-iso20022-validator",
+    "repository":  {
+                       "url":  "https://github.com/epinto1000-a11y/eurocomply-mcp-suite",
+                       "source":  "github"
+                   },
+    "remotes":  [
+                    {
+                        "type":  "streamable-http",
+                        "url":  "https://eurocomply-data--eu-sepa-iso20022-validator.apify.actor/mcp",
+                        "headers":  [
+                                        {
+                                            "name":  "Authorization",
+                                            "description":  "Apify API token formatted as: Bearer apify_api_YOUR_TOKEN",
+                                            "isRequired":  true,
+                                            "isSecret":  true
+                                        }
+                                    ]
+                    }
+                ]
+}

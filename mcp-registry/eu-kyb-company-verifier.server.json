@@ -1,0 +1,26 @@
+{
+    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name":  "io.github.epinto1000-a11y/eu-kyb-company-verifier",
+    "title":  "EU KYB Live Company Verifier",
+    "description":  "Verify EU companies via live VIES VAT, GLEIF LEI, and domain checks with KYB trust scoring.",
+    "version":  "1.0.5",
+    "websiteUrl":  "https://apify.com/eurocomply_data/eu-kyb-company-verifier",
+    "repository":  {
+                       "url":  "https://github.com/epinto1000-a11y/eurocomply-mcp-suite",
+                       "source":  "github"
+                   },
+    "remotes":  [
+                    {
+                        "type":  "streamable-http",
+                        "url":  "https://eurocomply-data--eu-kyb-company-verifier.apify.actor/mcp",
+                        "headers":  [
+                                        {
+                                            "name":  "Authorization",
+                                            "description":  "Apify API token formatted as: Bearer apify_api_YOUR_TOKEN",
+                                            "isRequired":  true,
+                                            "isSecret":  true
+                                        }
+                                    ]
+                    }
+                ]
+}
