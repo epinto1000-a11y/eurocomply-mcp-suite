@@ -27,7 +27,8 @@ jobs:
                 "eu-eurlex-legislation-monitor",
                 "eu-kyb-company-verifier",
                 "universal-ecommerce-price-stock-monitor",
-                "b2b-buying-intent-signal-finder"
+                "b2b-buying-intent-signal-finder",
+                "eu-public-tenders-procurement-monitor"
               ];
               for (const slug of publicActors) {
                 const r = await fetch("https://apify.com/eurocomply_data/" + slug);

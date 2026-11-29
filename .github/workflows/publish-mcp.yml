@@ -49,6 +49,7 @@ jobs:
             "mcp-registry/eu-kyb-company-verifier.server.json"
             "mcp-registry/universal-ecommerce-price-stock-monitor.server.json"
             "mcp-registry/b2b-buying-intent-signal-finder.server.json"
+            "mcp-registry/eu-public-tenders-procurement-monitor.server.json"
           )
           for manifest in "${SERVERS[@]}"; do
             echo "=== Publishing ${manifest} ==="
