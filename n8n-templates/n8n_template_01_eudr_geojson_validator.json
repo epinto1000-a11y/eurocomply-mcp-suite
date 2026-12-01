@@ -1,149 +1,391 @@
 {
-  "name": "Auto-Validate & Fix EUDR GeoJSON Plots for TRACES NT (EU 2023/1115)",
+  "name": "Automated EU EUDR GeoJSON Validator, Auto-Fixer & TRACES NT Compliance Router",
   "nodes": [
     {
       "parameters": {
-        "content": "## Auto-validate & fix EUDR GeoJSON for TRACES NT\n\nPOST a GeoJSON plot (Feature or FeatureCollection) to the webhook. The EUDR GeoJSON Validator checks the rules TRACES NT rejects (3D coordinates, unclosed rings, winding order, self-intersections, plots over 4 ha sent as Points) and returns either the fixed GeoJSON (200) or the list of errors (422).\n\nActor: https://apify.com/eurocomply_data/eu-eudr-geojson-validator\n\n### Setup (2 min)\n1. Create a free Apify account and copy your API token: https://console.apify.com/account/integrations\n2. In the HTTP Request node, create a **Header Auth** credential: Name = `Authorization`, Value = `Bearer YOUR_APIFY_TOKEN`.\n3. Execute the workflow once with the sample input to check the response.\n\nPricing: pay-per-event on Apify (the free plan includes monthly credit). No data is stored by the workflow.",
-        "height": 520,
-        "width": 420,
-        "color": 5
+        "content": "## 🌳 EU EUDR GeoJSON Compliance Pipeline (TRACES NT Ready)\n\n**What this workflow does:**\n1. Watches a Google Drive folder for incoming supplier `.geojson` / `.json` plot files.\n2. Extracts & normalizes individual farm/forest plots (FeatureCollection or single Feature) and processes them in safe batches.\n3. Calls the **EuroComply EU EUDR GeoJSON Validator** on Apify (`autoFix: true`) to validate RFC 7946 winding, close polygon rings, strip 3D Z-altitude coordinates, and verify the >4 ha polygon rule.\n4. **Compliant / Auto-Fixed branch:** Logs the approved plot to Google Sheets (`Approved_TRACES_NT`), converts the cleaned GeoJSON back into a downloadable `.geojson` file, and emails it to your customs/TRACES NT team.\n5. **Rejected branch:** Formats a structured error report, logs the blocked shipment in Google Sheets (`Blocked_Shipments`), and sends an urgent Slack alert to your compliance channel.\n\n**Setup (2 minutes):**\n- Add your **Apify API Token** in the `Validate & Auto-Fix EUDR Plot (Apify)` node (Header Auth: `Authorization: Bearer apify_api_...`).\n- Connect Google Drive, Google Sheets, Gmail, and Slack credentials.",
+        "height": 420,
+        "width": 440,
+        "color": 4
       },
-      "id": "setup-sticky-note",
-      "name": "Setup guide",
+      "id": "sticky-overview",
+      "name": "Sticky Note - Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        -260,
-        120
-      ]
+      "position": [-260, -160]
     },
     {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "eudr-validate-geojson",
-        "responseMode": "responseNode",
+        "content": "## ✅ Branch A: Approved / Auto-Fixed\nPlots that pass TRACES NT rules (or were cleanly auto-repaired) are logged, packaged as a `.geojson` attachment, and emailed to the customs operator.",
+        "height": 180,
+        "width": 660,
+        "color": 5
+      },
+      "id": "sticky-approved",
+      "name": "Sticky Note - Approved Branch",
+      "typeVersion": 1,
+      "position": [1180, -240]
+    },
+    {
+      "parameters": {
+        "content": "## 🚨 Branch B: Blocked Shipment\nPlots with critical EUDR violations (e.g. >4 ha submitted as Point, self-intersections, out-of-bounds coordinates) are logged and escalated to Slack.",
+        "height": 180,
+        "width": 660,
+        "color": 3
+      },
+      "id": "sticky-blocked",
+      "name": "Sticky Note - Blocked Branch",
+      "typeVersion": 1,
+      "position": [1180, 320]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "id"
+        },
+        "event": "fileCreated",
         "options": {}
       },
-      "id": "webhook-trigger",
-      "name": "Webhook (Receive GeoJSON)",
-      "type": "n8n-nodes-base.webhook",
+      "id": "gdrive-trigger",
+      "name": "Watch Incoming Supplier GeoJSON Folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [240, 120]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "gdrive-download",
+      "name": "Download Supplier GeoJSON File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [460, 120]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "extract-json",
+      "name": "Parse GeoJSON Binary",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [680, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize FeatureCollection or single Feature into individual plot items for batch EUDR validation\nconst raw = $input.first().json.data || $input.first().json;\nconst fileName = $('Watch Incoming Supplier GeoJSON Folder').first().json.name || 'supplier_plot.geojson';\nconst features = raw.type === 'FeatureCollection' && Array.isArray(raw.features)\n  ? raw.features\n  : [raw.type === 'Feature' ? raw : { type: 'Feature', properties: {}, geometry: raw }];\n\nreturn features.map((feature, idx) => ({\n  json: {\n    fileName,\n    plotIndex: idx + 1,\n    plotId: feature.properties?.plot_id || feature.properties?.id || `${fileName.replace(/\\.[^.]+$/, '')}_plot_${idx + 1}`,\n    supplier: feature.properties?.supplier || 'Unknown Supplier',\n    commodity: feature.properties?.commodity || 'timber',\n    geojson: {\n      type: 'FeatureCollection',\n      features: [feature]\n    }\n  }\n}));"
+      },
+      "id": "normalize-plots",
+      "name": "Split & Normalize EUDR Plots",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        240,
-        300
-      ]
+      "position": [900, 120]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://eurocomply-data--eu-eudr-geojson-validator.apify.actor/api/validate",
+        "url": "https://api.apify.com/v2/acts/eurocomply_data~eu-eudr-geojson-validator/run-sync-get-dataset-items",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ commodity: $json.body.commodity || 'coffee', autoFix: true, geojson: $json.body.geojson || $json.body }) }}",
-        "options": {}
+        "jsonBody": "={\n  \"geojson\": {{ JSON.stringify($json.geojson) }},\n  \"commodity\": \"{{ $json.commodity }}\",\n  \"autoFix\": true,\n  \"strictTracesNt\": true\n}",
+        "options": {
+          "timeout": 45000
+        }
       },
-      "id": "apify-eudr-validator",
-      "name": "EU EUDR GeoJSON Validator (Apify)",
+      "id": "apify-eudr",
+      "name": "Validate & Auto-Fix EUDR Plot (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        520,
-        300
-      ],
-      "notes": "Set HTTP Header Auth: Name = Authorization, Value = Bearer YOUR_APIFY_TOKEN. Actor: https://apify.com/eurocomply_data/eu-eudr-geojson-validator"
+      "position": [1120, 120]
     },
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
             {
-              "value1": "={{ $json.summary.readyForTracesNt }}",
-              "value2": true
+              "id": "cond-valid",
+              "leftValue": "={{ $json.tracesNtReady || $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
-      "id": "if-traces-ready",
-      "name": "Ready for TRACES NT?",
+      "id": "if-compliant",
+      "name": "Is Plot TRACES NT Ready?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [
-        800,
-        300
-      ]
+      "position": [1340, 120]
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ status: 'READY_FOR_TRACES_NT', summary: $json.summary, fixedGeoJson: $json.fixedGeoJson }) }}",
-        "options": {
-          "responseCode": 200
-        }
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_COMPLIANCE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Approved_TRACES_NT",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Plot_ID": "={{ $('Split & Normalize EUDR Plots').item.json.plotId }}",
+            "Supplier": "={{ $('Split & Normalize EUDR Plots').item.json.supplier }}",
+            "Area_Hectares": "={{ $json.areaHectares || 0 }}",
+            "Auto_Fixed": "={{ $json.autoFixed ? 'YES' : 'NO' }}",
+            "Status": "TRACES_NT_READY"
+          }
+        },
+        "options": {}
       },
-      "id": "respond-ok",
-      "name": "Return Fixed GeoJSON (200)",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
-      "position": [
-        1080,
-        200
-      ]
+      "id": "sheets-approved",
+      "name": "Log Approved Plot to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1600, -20]
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ status: 'REQUIRES_MANUAL_FIX', summary: $json.summary, errors: $json.results.flatMap(r => r.errors) }) }}",
+        "operation": "toJson",
+        "mode": "each",
         "options": {
-          "responseCode": 422
+          "fileName": "={{ $('Split & Normalize EUDR Plots').item.json.plotId }}_TRACES_READY.geojson"
         }
       },
-      "id": "respond-errors",
-      "name": "Return Validation Errors (422)",
-      "type": "n8n-nodes-base.respondToWebhook",
+      "id": "convert-fixed-geojson",
+      "name": "Package Clean GeoJSON File",
+      "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
-      "position": [
-        1080,
-        420
-      ]
+      "position": [1840, -20]
+    },
+    {
+      "parameters": {
+        "sendTo": "compliance@yourcompany.com",
+        "subject": "=✅ EUDR TRACES NT Ready: {{ $('Split & Normalize EUDR Plots').item.json.plotId }}",
+        "message": "=Plot <b>{{ $('Split & Normalize EUDR Plots').item.json.plotId }}</b> from supplier <b>{{ $('Split & Normalize EUDR Plots').item.json.supplier }}</b> passed EUDR TRACES NT validation.<br/><br/>• Geodesic Area: {{ $('Validate & Auto-Fix EUDR Plot (Apify)').item.json.areaHectares || 'N/A' }} ha<br/>• Auto-Repaired: {{ $('Validate & Auto-Fix EUDR Plot (Apify)').item.json.autoFixed ? 'Yes' : 'No' }}<br/><br/>The validated GeoJSON file is attached and ready for TRACES NT DDS upload.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "id": "gmail-approved",
+      "name": "Email Ready GeoJSON to Customs Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [2080, -20]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst meta = $('Split & Normalize EUDR Plots').item.json;\nconst issues = Array.isArray(res.errors) ? res.errors : (Array.isArray(res.issues) ? res.issues : ['Failed TRACES NT geometry check']);\nreturn [{\n  json: {\n    plotId: meta.plotId,\n    supplier: meta.supplier,\n    fileName: meta.fileName,\n    errorCount: issues.length,\n    errorSummary: issues.map((e, i) => `${i + 1}. ${typeof e === 'string' ? e : (e.message || JSON.stringify(e))}`).join('\\n')\n  }\n}];"
+      },
+      "id": "format-rejection",
+      "name": "Format EUDR Rejection Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 220]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_COMPLIANCE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Blocked_Shipments",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Plot_ID": "={{ $json.plotId }}",
+            "Supplier": "={{ $json.supplier }}",
+            "Errors": "={{ $json.errorSummary }}",
+            "Status": "BLOCKED_EUDR"
+          }
+        },
+        "options": {}
+      },
+      "id": "sheets-blocked",
+      "name": "Log Blocked Shipment to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1840, 220]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=🚨 *EUDR Shipment Blocked — Action Required*\n*Plot:* {{ $('Format EUDR Rejection Report').item.json.plotId }} ({{ $('Format EUDR Rejection Report').item.json.supplier }})\n*File:* {{ $('Format EUDR Rejection Report').item.json.fileName }}\n*Issues ({{ $('Format EUDR Rejection Report').item.json.errorCount }}):*\n{{ $('Format EUDR Rejection Report').item.json.errorSummary }}",
+        "otherOptions": {}
+      },
+      "id": "slack-alert",
+      "name": "Send Urgent Compliance Alert (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [2080, 220]
     }
   ],
   "connections": {
-    "Webhook (Receive GeoJSON)": {
+    "Watch Incoming Supplier GeoJSON Folder": {
       "main": [
         [
           {
-            "node": "EU EUDR GeoJSON Validator (Apify)",
+            "node": "Download Supplier GeoJSON File",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "EU EUDR GeoJSON Validator (Apify)": {
+    "Download Supplier GeoJSON File": {
       "main": [
         [
           {
-            "node": "Ready for TRACES NT?",
+            "node": "Parse GeoJSON Binary",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Ready for TRACES NT?": {
+    "Parse GeoJSON Binary": {
       "main": [
         [
           {
-            "node": "Return Fixed GeoJSON (200)",
+            "node": "Split & Normalize EUDR Plots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split & Normalize EUDR Plots": {
+      "main": [
+        [
+          {
+            "node": "Validate & Auto-Fix EUDR Plot (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Auto-Fix EUDR Plot (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Is Plot TRACES NT Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Plot TRACES NT Ready?": {
+      "main": [
+        [
+          {
+            "node": "Log Approved Plot to Sheets",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Return Validation Errors (422)",
+            "node": "Format EUDR Rejection Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Approved Plot to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Package Clean GeoJSON File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Package Clean GeoJSON File": {
+      "main": [
+        [
+          {
+            "node": "Email Ready GeoJSON to Customs Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format EUDR Rejection Report": {
+      "main": [
+        [
+          {
+            "node": "Log Blocked Shipment to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Blocked Shipment to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Compliance Alert (Slack)",
             "type": "main",
             "index": 0
           }
@@ -151,7 +393,19 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1"
-  }
+  },
+  "tags": [
+    {
+      "name": "EUDR"
+    },
+    {
+      "name": "Compliance"
+    },
+    {
+      "name": "Apify"
+    }
+  ]
 }
